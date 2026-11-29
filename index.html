@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Groppi Management</title>
+<meta name="theme-color" content="#f8f3ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Groppi Management">
+<meta name="application-name" content="Groppi Management">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm management ledger for Groppi's top team
+   IDEA Groppi's gold-on-cream pastry box: every place a labelled box, every task a line on the house action list
+   PICTURE the board of places on the home screen, each card counting open, overdue and open issues
+   COLOUR cream ground, espresso ink, Groppi gold, red for overdue, orange and blue for priority
+   TYPE Amiri for titles, IBM Plex Sans Arabic for everything else
+   LAYOUT logo bar and tab strip on top; content in one column up to 1100px; cards in an auto grid that stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f8f3ea,#16120f);--card:light-dark(#fffdf8,#221c17);--ink:light-dark(#231c17,#f2eadf);--mute:light-dark(#6e6257,#b3a796);--line:light-dark(#e6dccb,#3a3029);--gold:light-dark(#9c7426,#d6ad5c);--goldbg:light-dark(#f3e7cd,#3a2f1d);--red:light-dark(#b8322a,#ff7a6e);--redbg:light-dark(#fbe6e3,#3d1f1c);--ora:light-dark(#c46a12,#f2a65a);--orabg:light-dark(#fcefdf,#3b2a17);--blu:light-dark(#2a64a0,#7fb3ea);--blubg:light-dark(#e4eef8,#1b2836);--grn:light-dark(#2e7d4f,#6fd19a);--grnbg:light-dark(#e3f3e9,#173022)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+.bar{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.logo{color:var(--gold);width:118px;height:48px;flex:none}
+.bar h1{font:700 22px/1.1 Amiri,serif;margin:0;flex:1}
+.bar h1 small{display:block;font:500 13px/1.3 "IBM Plex Sans Arabic",sans-serif;color:var(--mute)}
+.lang{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+nav{max-width:1100px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--mute);padding:8px 14px;border-radius:999px;font-weight:500;white-space:nowrap}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a .n{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;font-size:13px;margin-inline-start:6px}
+main{max-width:1100px;margin:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(80px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h2{font:700 30px/1.1 Amiri,serif;margin:8px 0 4px}
+h3{font-size:18px;margin:0}
+.sub{color:var(--mute);margin:0 0 16px}
+.alert{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--redbg);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 35%,transparent);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600}
+.alert span{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-decoration:none;color:var(--ink);font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:10px}
+.btn:focus-visible,nav a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.place{cursor:pointer;border-top:5px solid var(--gold)}
+.place.bad{border-top-color:var(--red)}
+.place h3{font:700 20px/1.2 Amiri,serif}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.stats div{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats small{color:var(--mute);font-size:13px}
+.stats .r b{color:var(--red)}
+.chk{margin-top:10px;font-size:14px;color:var(--mute)}
+.chk.ok{color:var(--grn)}
+.grp{margin:22px 0 8px;display:flex;align-items:center;gap:10px}
+.grp h3{flex:1;font-size:19px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.p-high{background:var(--red)}.p-med{background:var(--ora)}.p-normal{background:var(--blu)}
+.list{display:grid;gap:8px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.task.late{border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--redbg) 55%,var(--card))}
+.task.done{opacity:.6}
+.task.done .tt{text-decoration:line-through}
+.num{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.tt{font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mute);font-size:14px;margin-top:2px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.s-new{background:var(--blubg);color:var(--blu)}.s-doing{background:var(--orabg);color:var(--ora)}.s-done{background:var(--grnbg);color:var(--grn)}
+.d-late{background:var(--red);color:#fff}.d-today{background:var(--orabg);color:var(--ora)}.d-ok{background:var(--goldbg);color:var(--gold)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:44px}
+textarea{min-height:90px;width:100%;resize:vertical}
+.empty{text-align:center;color:var(--mute);padding:32px 16px;border:1px dashed var(--line);border-radius:16px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;white-space:pre-wrap;font:16px/1.8 "IBM Plex Sans Arabic",sans-serif;margin:0}
+.ov{position:fixed;inset:0;background:rgba(20,14,10,.55);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:20}
+.ov.on{display:flex}
+.dlg{background:var(--card);border-radius:18px;width:min(560px,100%);padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg h3{font:700 24px/1.2 Amiri,serif;margin-bottom:12px}
+.f{display:grid;gap:4px;margin-bottom:12px}
+.f label{font-weight:600;font-size:14px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cm{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.cm small{color:var(--mute);display:block}
+.cm img,.thumb{max-width:100%;border-radius:10px;margin-top:6px;max-height:260px}
+.toggles{display:grid;gap:6px;margin-top:10px}
+.tg{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-align:start;width:100%}
+.tg i{width:22px;height:22px;border-radius:6px;border:2px solid var(--mute);flex:none;font-style:normal;display:grid;place-items:center;color:#fff;font-size:14px}
+.tg.on i{background:var(--grn);border-color:var(--grn)}
+.logline{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.logline time{color:var(--mute);white-space:nowrap;font-size:13px;flex:none;width:7.5em}
+.toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+.note{color:var(--mute);font-size:14px;margin:8px 0}
+.owners{display:grid;gap:8px;margin-top:8px}
+.owners .card{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px}
+.owners .card span{flex:1}
+@media(max-width:600px){.bar h1{font-size:19px}.logo{width:90px;height:38px}.f2{grid-template-columns:minmax(0,1fr)}.task{grid-template-columns:minmax(0,1fr) auto}.task .num{display:none}h2{font-size:26px}}
+.cal{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calh b{font-size:17px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calg small{color:var(--mute);font-size:13px;padding:2px 0}
+.cd{min-height:40px;border:0;border-radius:10px;background:var(--card);cursor:pointer;font-size:16px;font-variant-numeric:tabular-nums}
+.cd:hover{background:var(--goldbg)}
+.cd.td{box-shadow:inset 0 0 0 2px var(--gold)}
+.cd.past{color:var(--mute)}
+.cd.sel{background:var(--gold);color:#fff;font-weight:700}
+.cd:focus-visible{outline:3px solid var(--gold)}
+.calsel{margin:8px 0 0;font-weight:600;color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:8px}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpis b{display:block;font-size:clamp(24px,4vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis small{color:var(--mute)}
+.kpis .r b{color:var(--red)}.kpis .g b{color:var(--grn)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
+td.r{color:var(--red);font-weight:700}
+tr:last-child td{border-bottom:0}
+.bar_{height:8px;border-radius:99px;background:var(--line);min-width:70px;overflow:hidden}
+.bar_ i{display:block;height:100%;background:var(--grn)}
+.dept{margin-top:14px}
+.dept h3{font:700 20px/1.2 Amiri,serif;margin:16px 0 8px}
+.auth{max-width:420px;margin:6vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 24px}
+.auth .big{color:var(--gold);width:100%;height:120px;display:block;margin:0 auto 12px}
+.auth h2{text-align:center}
+.auth .sub{text-align:center}
+.auth input{width:100%}
+.auth .btn{width:100%}
+.errm{color:var(--red);font-weight:600;min-height:1.5em;margin:4px 0 8px}
+.role{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;background:var(--goldbg);color:var(--gold)}
+.off{opacity:.55}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="360 336 472 192">
+
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 580.074219 376.191406 C 580.074219 369.382812 574.535156 363.84375 567.730469 363.84375 C 560.921875 363.84375 555.382812 369.382812 555.382812 376.191406 C 555.382812 382.996094 560.921875 388.535156 567.730469 388.535156 C 574.535156 388.535156 580.074219 382.996094 580.074219 376.191406 M 567.730469 358.601562 C 577.441406 358.601562 585.316406 366.476562 585.316406 376.191406 C 585.316406 385.902344 577.441406 393.777344 567.730469 393.777344 C 558.015625 393.777344 550.140625 385.902344 550.140625 376.191406 C 550.140625 366.476562 558.015625 358.601562 567.730469 358.601562 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 551.613281 379.347656 C 545.757812 385.496094 537.644531 391.894531 532.25 387.445312 C 531.105469 386.5 530.585938 383.351562 530.589844 381.519531 L 530.570312 381.519531 L 530.570312 363.171875 L 527.175781 363.171875 C 522.988281 361.367188 520.601562 358.832031 520.582031 358.808594 L 518.460938 356.472656 L 516.535156 358.96875 C 511.683594 365.242188 503.335938 366.429688 503.253906 366.441406 L 503.597656 369.0625 L 503.933594 371.683594 C 504.320312 371.632812 512.65625 370.492188 518.84375 364.320312 C 520.3125 365.480469 522.503906 366.945312 525.328125 368.128906 L 525.328125 381.480469 L 525.308594 381.480469 C 525.304688 381.605469 525.308594 381.910156 525.328125 382.324219 L 525.328125 383.429688 L 525.410156 383.429688 C 525.648438 385.742188 526.414062 389.480469 528.890625 391.523438 C 530.757812 393.0625 533.207031 394.253906 536.324219 394.253906 C 541.0625 394.253906 547.34375 391.492188 555.4375 382.996094 Z M 551.613281 379.347656 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 489.304688 388.535156 C 482.496094 388.535156 476.960938 382.996094 476.960938 376.191406 C 476.960938 369.382812 482.496094 363.847656 489.304688 363.847656 C 496.113281 363.847656 501.648438 369.382812 501.648438 376.191406 C 501.648438 382.996094 496.113281 388.535156 489.304688 388.535156 M 506.914062 399.992188 L 506.894531 399.992188 L 506.894531 376.546875 L 506.875 376.546875 C 506.878906 376.429688 506.894531 376.308594 506.894531 376.191406 C 506.894531 366.476562 499.019531 358.601562 489.304688 358.601562 C 479.589844 358.601562 471.714844 366.476562 471.714844 376.191406 C 471.714844 385.902344 479.589844 393.777344 489.304688 393.777344 C 494.117188 393.777344 498.472656 391.84375 501.648438 388.710938 L 501.648438 400.113281 L 501.628906 400.117188 C 501.722656 404.089844 501.398438 408.382812 500.976562 409.238281 C 500.570312 409.828125 499.890625 410.816406 495.738281 410 L 494.71875 415.183594 C 495.890625 415.417969 497.164062 415.601562 498.4375 415.601562 C 500.980469 415.601562 503.53125 414.855469 505.335938 412.226562 C 506.90625 409.941406 506.996094 403.578125 506.914062 399.992188 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 617.960938 388.535156 C 611.152344 388.535156 605.613281 382.996094 605.613281 376.191406 C 605.613281 369.382812 611.152344 363.847656 617.960938 363.847656 C 624.765625 363.847656 630.304688 369.382812 630.304688 376.191406 C 630.304688 382.996094 624.765625 388.535156 617.960938 388.535156 M 617.960938 358.601562 C 613.148438 358.601562 608.789062 360.539062 605.613281 363.671875 L 605.613281 358.601562 L 600.371094 358.601562 L 600.371094 359.699219 C 598.941406 361.527344 593.261719 367.613281 581.492188 367.109375 L 581.265625 372.390625 C 581.8125 372.414062 582.347656 372.425781 582.875 372.425781 C 591.121094 372.425781 596.792969 369.636719 600.371094 366.941406 L 600.371094 415.027344 L 605.613281 415.027344 L 605.613281 388.710938 C 608.789062 391.839844 613.148438 393.777344 617.960938 393.777344 C 627.671875 393.777344 635.546875 385.902344 635.546875 376.191406 C 635.546875 366.476562 627.671875 358.601562 617.960938 358.601562 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 669.722656 388.535156 C 662.917969 388.535156 657.378906 382.996094 657.378906 376.191406 C 657.378906 369.382812 662.917969 363.847656 669.722656 363.847656 C 676.53125 363.847656 682.070312 369.382812 682.070312 376.191406 C 682.070312 382.996094 676.53125 388.535156 669.722656 388.535156 M 669.722656 358.601562 C 664.910156 358.601562 660.554688 360.539062 657.378906 363.671875 L 657.378906 358.601562 L 652.136719 358.601562 L 652.136719 359.699219 C 650.675781 361.566406 645.023438 367.59375 633.257812 367.109375 L 633.03125 372.390625 C 633.578125 372.414062 634.113281 372.425781 634.636719 372.425781 C 642.882812 372.425781 648.558594 369.636719 652.136719 366.941406 L 652.136719 415.027344 L 657.378906 415.027344 L 657.378906 388.710938 C 660.554688 391.839844 664.910156 393.777344 669.722656 393.777344 C 679.4375 393.777344 687.3125 385.902344 687.3125 376.191406 C 687.3125 366.476562 679.4375 358.601562 669.722656 358.601562 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 714.988281 386.511719 C 710.429688 390.335938 707.132812 388.4375 705.929688 387.445312 C 704.785156 386.5 704.261719 383.351562 704.269531 381.519531 L 704.25 381.519531 L 704.25 358.601562 L 699.003906 358.601562 L 699.003906 362.289062 C 695.871094 364.824219 690.671875 367.433594 682.746094 367.109375 L 682.523438 372.390625 C 683.070312 372.414062 683.609375 372.425781 684.140625 372.425781 C 690.539062 372.425781 695.414062 370.75 699.003906 368.679688 L 699.003906 381.480469 L 698.984375 381.480469 C 698.984375 381.605469 698.988281 381.90625 699.003906 382.320312 L 699.003906 384.640625 L 699.25 384.640625 C 699.617188 386.902344 700.488281 389.808594 702.566406 391.523438 C 704.324219 392.96875 706.8125 394.054688 709.664062 394.054688 C 712.355469 394.054688 715.367188 393.089844 718.382812 390.558594 Z M 699.003906 341.648438 L 704.25 341.648438 L 704.25 348.636719 L 699.003906 348.636719 Z M 699.003906 341.648438 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 781.695312 479.257812 L 795.449219 490.582031 L 802.730469 479.660156 L 788.976562 467.933594 Z M 781.695312 479.257812 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 550.632812 434.097656 L 546.589844 434.097656 C 542.542969 434.097656 540.519531 432.886719 540.519531 430.660156 C 540.519531 428.03125 542.136719 426.617188 545.375 426.617188 C 550.226562 426.617188 553.667969 429.246094 555.6875 434.703125 C 554.476562 434.300781 552.855469 434.097656 550.632812 434.097656 M 820.324219 428.699219 C 813.246094 428.089844 808.796875 427.484375 806.574219 427.28125 C 794.640625 425.464844 782.304688 422.832031 769.96875 418.992188 L 756.824219 414.945312 C 752.980469 413.734375 746.976562 411.40625 739.769531 411.824219 C 735.753906 412.097656 731.59375 417.167969 730.582031 418.992188 C 727.871094 423.507812 725.679688 428.292969 725.679688 428.292969 C 725.679688 428.292969 741.671875 430.042969 742.3125 429.507812 C 744.277344 427.847656 744.199219 424.363281 750.757812 426.273438 C 760.058594 429.507812 769.160156 431.933594 777.855469 433.753906 C 768.148438 438.609375 759.453125 442.449219 751.765625 445.484375 C 741.785156 449.355469 731.585938 451.792969 721.246094 452.8125 C 670.96875 456.597656 639.402344 435.667969 639.398438 435.664062 C 636.65625 432.285156 632.628906 427.398438 632.628906 427.398438 C 632.628906 427.398438 626.800781 436.949219 626.800781 437.972656 C 626.800781 438.609375 626.894531 439.054688 627.085938 439.308594 C 633.597656 449.070312 640.070312 457.167969 640.070312 460.742188 C 640.070312 461.316406 640.003906 461.859375 639.878906 462.367188 C 638.730469 466.324219 632.667969 471.90625 621.695312 479.117188 C 608.421875 487.792969 595.628906 492.164062 583.316406 492.226562 C 571.449219 492.292969 565.515625 484.601562 565.515625 469.164062 C 565.515625 468.632812 565.546875 468.097656 565.566406 467.566406 C 565.707031 467.332031 565.867188 467.089844 566.003906 466.859375 C 569.035156 461.804688 570.449219 455.738281 570.449219 448.863281 C 570.449219 440.570312 568.023438 432.886719 563.171875 425.605469 C 558.519531 418.324219 553.667969 414.683594 548.609375 414.683594 C 544.363281 414.683594 540.925781 416.707031 538.296875 420.75 C 534.859375 425.804688 533.242188 430.863281 533.242188 435.511719 C 533.242188 442.1875 538.296875 447.039062 545.78125 447.039062 L 552.65625 446.636719 L 553.261719 446.636719 C 559.9375 446.636719 565.597656 450.480469 565.597656 455.132812 L 565.597656 455.738281 C 565.394531 456.140625 565.394531 456.546875 565.394531 456.746094 C 560.136719 463.015625 551.644531 470.703125 539.710938 479.804688 C 525.355469 490.925781 509.175781 501.441406 491.378906 510.945312 C 486.726562 513.375 483.289062 515.195312 480.660156 516.40625 L 475.605469 519.039062 C 474.1875 519.847656 473.378906 520.453125 473.378906 520.855469 C 473.378906 521.058594 473.582031 521.261719 473.984375 521.261719 C 474.390625 521.261719 475.199219 521.058594 476.210938 520.855469 L 484.097656 519.039062 C 489.558594 517.621094 493.402344 516.609375 495.625 516.003906 L 505.738281 513.171875 C 512.207031 511.351562 516.457031 509.9375 518.273438 508.925781 C 520.296875 507.914062 522.320312 506.699219 524.542969 505.285156 C 532.429688 500.027344 540.722656 493.351562 549.824219 485.265625 C 554.375 481.179688 558.023438 477.441406 560.898438 473.992188 C 560.855469 475.238281 560.828125 476.496094 560.828125 477.777344 C 560.828125 496.40625 568.035156 505.722656 582.457031 505.722656 C 591.324219 505.722656 600.703125 503.136719 610.59375 497.96875 C 617.992188 494.078125 625.078125 489.101562 631.839844 483.039062 C 637.324219 478.191406 640.355469 474.96875 640.929688 473.375 C 643.226562 466.992188 644.375 461.539062 644.375 457.007812 C 644.375 454.457031 644.089844 451.777344 643.515625 448.96875 C 665.363281 463.636719 692.503906 465.851562 709.695312 465.46875 L 709.703125 465.503906 C 714.652344 465.421875 719.363281 465.070312 723.855469 464.480469 C 725.609375 464.265625 726.601562 464.097656 726.601562 464.097656 L 726.597656 464.09375 C 732.261719 463.203125 737.554688 461.917969 742.464844 460.246094 C 745.902344 459.03125 756.214844 454.582031 773.203125 446.699219 C 784.125 441.640625 794.84375 439.214844 805.5625 439.214844 C 811.828125 439.214844 818.300781 440.023438 818.300781 440.023438 C 818.300781 440.023438 825.378906 430.722656 825.378906 430.113281 C 825.378906 429.507812 823.761719 429.105469 820.324219 428.699219 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 484.636719 445.335938 C 487.101562 442.769531 489.867188 439.511719 492.433594 435.957031 C 488.484375 432.699219 484.929688 429.539062 480.882812 425.6875 C 478.117188 428.253906 476.144531 430.820312 473.378906 434.773438 C 477.230469 438.917969 480.585938 442.175781 484.636719 445.335938 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 503.691406 444.050781 C 506.160156 441.488281 508.925781 438.226562 511.492188 434.671875 C 507.542969 431.414062 503.988281 428.253906 499.941406 424.402344 C 497.175781 426.972656 495.199219 429.539062 492.4375 433.488281 C 496.285156 437.636719 499.644531 440.894531 503.691406 444.050781 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 487.105469 448.402344 C 490.957031 452.546875 494.3125 455.808594 498.359375 458.964844 C 500.828125 456.398438 503.59375 453.140625 506.160156 449.585938 C 502.210938 446.328125 498.65625 443.167969 494.609375 439.316406 C 491.84375 441.886719 489.867188 444.453125 487.105469 448.402344 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 722.523438 475.632812 C 721.582031 474.941406 720.519531 474.835938 719.519531 475.421875 C 718.863281 475.804688 718.246094 476.335938 717.753906 476.925781 C 716.425781 478.390625 715.082031 482.070312 714.410156 484.902344 C 713.753906 487.722656 713.117188 490.546875 712.46875 493.390625 C 711.929688 491.675781 710.503906 486.640625 709.277344 484.214844 C 708.433594 482.550781 707.414062 481.023438 706.058594 479.730469 C 705.058594 478.769531 703.875 478.164062 702.542969 477.816406 C 701.761719 477.613281 701.125 477.78125 700.695312 478.480469 C 699.914062 479.75 699.15625 481.035156 698.394531 482.316406 C 697.941406 483.085938 698.023438 483.863281 698.609375 484.484375 C 699.386719 485.308594 700.210938 486.097656 701.097656 486.792969 C 702.15625 487.617188 703.285156 487.792969 704.359375 486.738281 C 704.441406 486.660156 704.628906 486.6875 704.855469 486.648438 C 705.738281 487.011719 706.121094 487.898438 706.476562 488.714844 C 707.582031 491.253906 710.96875 501.863281 711.152344 502.5 C 712.074219 502.160156 713.222656 500.101562 713.488281 499.234375 C 714.382812 496.496094 715.902344 488.9375 716.542969 486.394531 C 716.839844 485.230469 717.285156 484.085938 717.820312 483.011719 C 718.902344 480.839844 720.09375 480.691406 721.726562 482.425781 C 722.015625 482.734375 723.105469 483.808594 723.34375 483.980469 C 725.0625 483.414062 725.535156 479.996094 724.960938 478.8125 C 724.421875 477.558594 723.640625 476.449219 722.523438 475.632812 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 690.757812 432.773438 C 691.613281 432.496094 692.472656 432.03125 693.148438 431.441406 C 694.285156 430.453125 695.292969 429.316406 696.316406 428.203125 C 696.695312 427.789062 697.234375 427.441406 697.25 426.785156 C 697.183594 426.746094 697.105469 426.675781 697.066406 426.695312 C 696.714844 426.84375 696.363281 427 696.019531 427.171875 C 695.136719 427.605469 694.296875 428.167969 693.371094 428.464844 C 691.804688 428.972656 690.605469 427.984375 690.695312 426.324219 C 690.730469 425.675781 690.875 425.007812 691.117188 424.40625 C 691.664062 423.066406 692.351562 421.796875 693.242188 420.628906 C 695.367188 417.847656 697.816406 415.367188 700.253906 412.867188 C 700.75 412.359375 701.21875 411.828125 701.699219 411.304688 C 701.652344 411.246094 701.605469 411.183594 701.558594 411.121094 C 701.226562 411.257812 700.863281 411.351562 700.566406 411.546875 C 696.585938 414.183594 693.019531 417.292969 690.207031 421.175781 C 688.820312 423.089844 687.480469 425.078125 686.855469 427.414062 C 686.652344 428.164062 686.484375 428.960938 686.507812 429.734375 C 686.574219 432.023438 688.59375 433.480469 690.757812 432.773438 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 467.25 458.25 C 465.246094 457.519531 460.5 456.609375 453.023438 455.511719 C 448.09375 454.78125 444.628906 454.054688 442.441406 453.140625 L 444.265625 452.960938 C 446.453125 452.777344 449.523438 451.472656 451.714844 450.25 C 453.128906 449.488281 455.957031 447.398438 459.007812 442.097656 C 458.890625 442.070312 458.777344 442.042969 458.660156 442.015625 C 458.035156 441.875 457.40625 441.75 456.777344 441.628906 C 457.070312 441.734375 454.847656 441.503906 454.472656 441.511719 C 453.222656 441.539062 452.054688 441.296875 450.988281 440.855469 C 449.832031 440.992188 448.210938 441.078125 446.289062 441.183594 C 444.210938 441.292969 441.84375 441.433594 439.511719 441.65625 C 436.117188 441.695312 434.152344 441.890625 433.5 442.375 C 433.332031 442.488281 433.105469 442.738281 432.84375 443.09375 C 431.535156 444 430.375 445.621094 429.386719 447.964844 C 428.777344 449.414062 427.859375 452.535156 427.183594 454.9375 C 426.78125 456.132812 426.570312 457.117188 426.570312 457.882812 C 426.570312 460.804688 434.046875 463.355469 449.191406 465.726562 C 455.210938 466.640625 459.222656 467.554688 461.046875 468.285156 C 461.960938 468.648438 462.871094 469.378906 463.785156 470.472656 C 461.414062 472.480469 459.40625 473.941406 457.398438 475.214844 C 455.941406 476.128906 452.472656 478.136719 446.816406 481.054688 C 436.96875 486.34375 430.398438 489.628906 426.933594 491.269531 C 415.257812 496.5625 404.128906 499.296875 393.730469 499.296875 C 377.492188 499.296875 369.285156 489.808594 369.285156 471.019531 C 369.285156 465.910156 374.402344 440.910156 376.042969 433.796875 C 376.589844 431.609375 377.136719 429.601562 377.503906 427.957031 C 378.050781 425.40625 378.414062 424.308594 378.414062 424.492188 C 378.414062 423.761719 378.050781 423.398438 377.503906 423.398438 C 376.589844 423.398438 375.863281 424.492188 375.132812 426.679688 C 371.117188 437.992188 364.722656 467.371094 364.722656 477.042969 C 364.722656 499.480469 374.574219 510.609375 394.09375 510.609375 C 408.871094 510.609375 427.664062 503.496094 450.46875 489.261719 C 457.398438 484.886719 462.324219 481.417969 465.425781 478.863281 C 469.074219 475.582031 470.898438 470.839844 470.898438 464.453125 C 470.898438 461.351562 469.625 459.160156 467.25 458.25 "/>
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 464.203125 426.027344 C 464.988281 431.933594 463.019531 437.640625 458.296875 443.152344 C 456.386719 445.398438 453.542969 447.59375 449.777344 449.730469 C 445.277344 452.261719 441.3125 453.527344 437.882812 453.527344 L 437.882812 441.714844 C 442.945312 441.714844 448.203125 440.226562 453.660156 437.246094 C 458.550781 434.546875 460.773438 432.632812 460.320312 431.511719 C 459.535156 429.542969 456.46875 425.464844 451.128906 419.277344 C 446.011719 413.375 442.46875 407.46875 440.5 401.566406 C 439.320312 401.566406 438.757812 401.257812 438.8125 400.636719 C 439.035156 398.558594 439.375 395.6875 439.824219 392.03125 C 440.164062 390.289062 440.753906 389.8125 441.597656 390.601562 C 444.40625 392.566406 447.835938 395.070312 451.886719 398.105469 C 453.292969 399.289062 453.996094 400.214844 453.996094 400.890625 C 453.996094 401.453125 453.519531 401.734375 452.5625 401.734375 C 450.988281 401.734375 449.609375 401.621094 448.429688 401.398438 C 448.933594 402.914062 451.660156 406.511719 456.609375 412.195312 C 461.109375 417.421875 463.640625 422.035156 464.203125 426.027344 "/>
+
+</symbol></svg>
+<header>
+  <div class="bar">
+    <svg class="logo" role="img" aria-label="Groppi"><use href="#lg"/></svg>
+    <h1 id="ttl">متابعة أعمال جروبي<small id="ttlsub"></small></h1>
+    <button class="lang" id="meBtn" type="button" hidden></button>
+    <button class="lang" id="lang" type="button">English</button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"><p class="note">جاري التحميل…</p></main>
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='ar';try{lang=localStorage.getItem('gf-lang')||'ar'}catch(e){}
+const T={
+ar:{app:'Groppi Management',appsub:'متابعة أعمال جروبي',signT:'تسجيل الدخول',signS:'ادخل باليوزر نيم والباسورد بتوعك.',username:'اليوزر نيم',password:'الباسورد',signIn:'دخول',badLogin:'اليوزر نيم أو الباسورد غير صحيح.',chgT:'غيّر الباسورد',chgS:'لازم تغيّر الباسورد المبدئي (1234) قبل ما تبدأ.',oldPass:'الباسورد الحالي',newPass:'الباسورد الجديد (6 حروف أو أرقام على الأقل)',confPass:'تأكيد الباسورد الجديد',passMis:'الباسورد الجديد والتأكيد مش متطابقين.',weak:'الباسورد لازم يكون 6 حروف أو أرقام على الأقل، ومينفعش يكون 1234.',badOld:'الباسورد الحالي غير صحيح.',chgOk:'تم تغيير الباسورد',logout:'تسجيل الخروج',changePass:'تغيير الباسورد',adminOnly:'العملية دي للأدمن بس.',role:'الصلاحية',admin:'أدمن',manager:'مدير',active:'الحساب مفعّل',inactive:'موقوف',resetPass:'إرجاع الباسورد لـ 1234',resetQ:'هيتم إرجاع الباسورد لـ 1234 وهيطلب منه تغييره عند الدخول. متأكد؟',resetOk:'تم إرجاع الباسورد لـ 1234',dupUser:'اليوزر نيم ده مستخدم قبل كده.',selfAdmin:'مينفعش تشيل صلاحية الأدمن أو توقف حسابك.',firstPass:'أول باسورد لأي عضو جديد: 1234',cfg:'التطبيق محتاج يتربط بقاعدة البيانات الأول (config).',offline:'مفيش اتصال بالإنترنت، هنحاول تاني.',hello:'أهلاً',other:'English',home:'الرئيسية',tasks:'المهام',today:'قائمة اليوم',issues:'البلاغات',production:'الإنتاج',daily:'المتابعة اليومية',team:'الفريق',log:'سجل التحديثات',loading:'جاري التحميل…',slow:'تعذّر الوصول للبيانات حتى الآن، تأكد من الاتصال.',nodb:'افتح التطبيق من حسابك على Claude لعرض البيانات.',late:'متأخرة',overN:n=>n==1?'توجد مهمة واحدة متأخرة عن موعدها':n==2?'توجد مهمتان متأخرتان عن موعدهما':`توجد ${n} ${n<=10?'مهام متأخرة':'مهمة متأخرة'} عن موعدها`,remind:'إرسال تذكيرات',open:'مفتوحة',issuesOpen:'بلاغات',checkDone:'✓ تمت المتابعة اليومية',checkNot:'لم تتم المتابعة اليومية بعد',ordersOpen:'طلبات إنتاج مفتوحة',homeT:'نظرة عامة',homeS:'كل الأماكن، والمتأخر يظهر بالأحمر.',lateList:'المتأخر عن موعده',noLate:'لا توجد مهام متأخرة. ممتاز.',addTask:'+ مهمة جديدة',addGroup:'+ مجموعة',all:'الكل',allLoc:'كل الأماكن',allOwn:'كل المسؤولين',allGrp:'كل المجموعات',stOpen:'المفتوحة',stDone:'المنتهية',stAll:'كل الحالات',new:'جديدة',doing:'جاري التنفيذ',done:'تمت',high:'أولوية عالية',med:'أولوية متوسطة',normal:'أولوية عادية',noTasks:'لا توجد مهام هنا.',title:'عنوان المهمة',group:'المجموعة',place:'المكان',owner:'المسؤول',ext:'جهة خارجية (اختياري)',due:'تاريخ الانتهاء',status:'الحالة',notes:'ملاحظات',save:'حفظ',cancel:'إلغاء',del:'حذف',delQ:'تأكيد الحذف؟ لا يمكن التراجع.',yesDel:'نعم، احذف',edit:'تعديل',close:'إغلاق',comments:'التعليقات والتحديثات',addCm:'اكتب تحديثاً…',send:'إضافة',photo:'صورة (اختياري)',daysLate:n=>`متأخرة ${n} ${n>=3&&n<=10?'أيام':'يوم'}`,dueToday:'موعدها اليوم',daysLeft:n=>`باقي ${n} ${n>=3&&n<=10?'أيام':'يوم'}`,doneOn:'انتهت',waRem:'تذكير واتساب',noPhone:'لا يوجد رقم',req:'برجاء إدخال العنوان وتاريخ الانتهاء',saved:'تم الحفظ',noperm:'ليس لديك صلاحية.',err:'حدث خطأ، حاول مرة أخرى',grpName:'اسم المجموعة (عربي)',grpNameEn:'اسم المجموعة (إنجليزي، اختياري)',priority:'الأولوية',todayT:'قائمة اليوم',todayS:'كل المهام المفتوحة بنفس شكل الـ Action List، جاهزة للإرسال.',copy:'نسخ',copied:'تم النسخ',waSend:'إرسال على واتساب',issuesT:'البلاغات والأعطال',issuesS:'أي مشكلة في أي مكان تُسجَّل هنا حتى تُغلق.',addIssue:'+ بلاغ جديد',sev:'درجة الخطورة',sevhigh:'عاجل',sevmed:'متوسط',sevlow:'بسيط',desc:'الوصف',issueOpen:'مفتوح',issueClosed:'مغلق',closeIssue:'إغلاق البلاغ',reopen:'إعادة فتح',toTask:'تحويل لمهمة',linked:'مرتبط بمهمة',noIssues:'لا توجد بلاغات مفتوحة.',showClosed:'عرض المغلقة',prodT:'قسم الإنتاج',prodS:'طلبات الفروع من الإنتاج وحالتها.',addOrder:'+ طلب من الإنتاج',from:'الفرع الطالب',items:'الأصناف والكميات',need:'مطلوب يوم',req_:'تم الطلب',prep:'يتم التجهيز',deliv:'تم التسليم',quality:'ملاحظات الجودة',noOrders:'لا توجد طلبات مفتوحة.',next:'المرحلة التالية',dailyT:'المتابعة اليومية',dailyS:d=>`متابعة يوم ${d}. اضغط على البند لتعليمه.`,c_open:'الفتح في الميعاد',c_clean:'النظافة',c_staff:'حضور العاملين',c_display:'جودة العرض',c_stock:'لا توجد نواقص',addNote:'ملاحظة',teamT:'الفريق',teamS:'أرقام الواتساب والإيميلات تُستخدم في التذكيرات.',name:'الاسم',nameEn:'الاسم بالإنجليزي',dept:'الإدارة',deptEn:'الإدارة بالإنجليزي',phone:'الموبايل',email:'الإيميل',addMember:'+ عضو جديد',logT:'سجل التحديثات',logS:'آخر ما تم في التطبيق ومن قام به.',noLog:'لا توجد تحديثات بعد.',someone:'أحد الفريق',remT:'تذكيرات التأخير',remS:'رسالة واتساب جاهزة لكل مسؤول بمهامه المتأخرة.',tasksN:n=>`${n} ${n==1?'مهمة':'مهام'}`,remMsg:(nm,l)=>`تذكير من إدارة جروبي\nأستاذ/ ${nm}، المهام التالية متأخرة عن موعدها:\n${l}\nبرجاء التنفيذ أو تحديث الحالة على تطبيق المتابعة. شكراً.`,oneMsg:(nm,ti,pl,d,n)=>`تذكير من إدارة جروبي\nأستاذ/ ${nm}، مهمة «${ti}» (${pl}) كان موعدها ${d} ومتأخرة ${n} ${n>=3&&n<=10?'أيام':'يوم'}.\nبرجاء التنفيذ أو تحديث الحالة. شكراً.`,actHead:'جروبي – قائمة المهام',lateTag:'متأخرة',
+report:'التقرير',repT:'تقرير متابعة الأعمال',repS:'حالة أعمال كل الإدارات والأماكن حتى اليوم.',total:'إجمالي المهام',compl:'نسبة الإنجاز',byDept:'حسب الإدارة',byLoc:'حسب المكان',details:'تفاصيل المهام حسب الإدارة',unassigned:'غير محدد',people:'المسؤولون',issuesP:'البلاغات المفتوحة',ordersP:'طلبات الإنتاج',inclDone:'إظهار المهام المنتهية',hideDone:'إخفاء المهام المنتهية',repTxt:'تقرير متابعة أعمال جروبي',noData:'لا توجد مهام.',qToday:'اليوم',qTom:'بكرة',q3:'بعد 3 أيام',q7:'بعد أسبوع',prevM:'الشهر السابق',nextM:'الشهر التالي',pick:'اختار التاريخ من التقويم',lg:{task_new:'أضاف مهمة',task_edit:'عدّل مهمة',status:'غيّر حالة مهمة إلى',comment:'علّق على مهمة',task_del:'حذف مهمة',issue_new:'سجّل بلاغاً',issue_closed:'أغلق بلاغاً',issue_open:'أعاد فتح بلاغ',order_new:'أضاف طلب إنتاج',order_st:'حدّث طلب إنتاج إلى',check:'سجّل المتابعة اليومية لـ',group_new:'أضاف مجموعة',team:'حدّث بيانات الفريق'}},
+en:{app:'Groppi Management',appsub:'Work follow-up',signT:'Sign in',signS:'Enter your username and password.',username:'Username',password:'Password',signIn:'Sign in',badLogin:'Wrong username or password.',chgT:'Change your password',chgS:'You must change the starting password (1234) before you begin.',oldPass:'Current password',newPass:'New password (at least 6 characters)',confPass:'Confirm new password',passMis:'The new password and its confirmation don’t match.',weak:'The password must be at least 6 characters and can’t be 1234.',badOld:'The current password is wrong.',chgOk:'Password changed',logout:'Sign out',changePass:'Change password',adminOnly:'Only an admin can do this.',role:'Role',admin:'Admin',manager:'Manager',active:'Account active',inactive:'Disabled',resetPass:'Reset password to 1234',resetQ:'The password will be reset to 1234 and they’ll be asked to change it at sign-in. Sure?',resetOk:'Password reset to 1234',dupUser:'That username is already taken.',selfAdmin:'You can’t remove your own admin role or disable yourself.',firstPass:'First password for any new member: 1234',cfg:'The app isn’t connected to its database yet (config).',offline:'No internet connection, retrying.',hello:'Hi',other:'العربية',home:'Home',tasks:'Tasks',today:'Action list',issues:'Issues',production:'Production',daily:'Daily check',team:'Team',log:'Activity',loading:'Loading…',slow:'Data can’t be reached yet. Check your connection.',nodb:'Open the app from your Claude account to see the data.',late:'Overdue',overN:n=>`${n} task${n==1?' is':'s are'} overdue`,remind:'Send reminders',open:'Open',issuesOpen:'Issues',checkDone:'✓ Daily check done',checkNot:'Daily check not done yet',ordersOpen:'open production orders',homeT:'Overview',homeS:'Every place at a glance; overdue shows in red.',lateList:'Overdue',noLate:'No overdue tasks. Well done.',addTask:'+ New task',addGroup:'+ Group',all:'All',allLoc:'All places',allOwn:'All owners',allGrp:'All groups',stOpen:'Open',stDone:'Done',stAll:'All statuses',new:'New',doing:'In progress',done:'Done',high:'High priority',med:'Medium priority',normal:'Normal priority',noTasks:'No tasks here.',title:'Task title',group:'Group',place:'Place',owner:'Owner',ext:'External party (optional)',due:'Due date',status:'Status',notes:'Notes',save:'Save',cancel:'Cancel',del:'Delete',delQ:'Delete for good? This can’t be undone.',yesDel:'Yes, delete',edit:'Edit',close:'Close',comments:'Comments and updates',addCm:'Write an update…',send:'Add',photo:'Photo (optional)',daysLate:n=>`${n} day${n==1?'':'s'} late`,dueToday:'Due today',daysLeft:n=>`${n} day${n==1?'':'s'} left`,doneOn:'Done',waRem:'WhatsApp reminder',noPhone:'No number',req:'Please enter a title and a due date',saved:'Saved',noperm:'You don’t have permission.',err:'Something went wrong, try again',grpName:'Group name (Arabic)',grpNameEn:'Group name (English, optional)',priority:'Priority',todayT:'Action list',todayS:'All open tasks in the Action List format, ready to send.',copy:'Copy',copied:'Copied',waSend:'Send on WhatsApp',issuesT:'Issues and faults',issuesS:'Any problem at any place is logged here until closed.',addIssue:'+ New issue',sev:'Severity',sevhigh:'Urgent',sevmed:'Medium',sevlow:'Minor',desc:'Description',issueOpen:'Open',issueClosed:'Closed',closeIssue:'Close issue',reopen:'Reopen',toTask:'Make a task',linked:'Linked to a task',noIssues:'No open issues.',showClosed:'Show closed',prodT:'Production',prodS:'Branch orders from production and their status.',addOrder:'+ Production order',from:'Requesting branch',items:'Items and quantities',need:'Needed on',req_:'Requested',prep:'Preparing',deliv:'Delivered',quality:'Quality notes',noOrders:'No open orders.',next:'Next stage',dailyT:'Daily check',dailyS:d=>`Check for ${d}. Tap an item to mark it.`,c_open:'Opened on time',c_clean:'Cleanliness',c_staff:'Staff attendance',c_display:'Display quality',c_stock:'No shortages',addNote:'Note',teamT:'Team',teamS:'WhatsApp numbers and emails are used for reminders.',name:'Name (Arabic)',nameEn:'Name (English)',dept:'Department (Arabic)',deptEn:'Department (English)',phone:'Mobile',email:'Email',addMember:'+ New member',logT:'Activity',logS:'What was done in the app and by whom.',noLog:'No activity yet.',someone:'A team member',remT:'Overdue reminders',remS:'A ready WhatsApp message for each owner with their overdue tasks.',tasksN:n=>`${n} task${n==1?'':'s'}`,remMsg:(nm,l)=>`Reminder from Groppi management\nDear ${nm}, the following tasks are overdue:\n${l}\nPlease complete them or update their status in the follow-up app. Thank you.`,oneMsg:(nm,ti,pl,d,n)=>`Reminder from Groppi management\nDear ${nm}, the task “${ti}” (${pl}) was due ${d} and is ${n} day(s) late.\nPlease complete it or update its status. Thank you.`,actHead:'GROPPI – Action List',lateTag:'overdue',
+report:'Report',repT:'Work follow-up report',repS:'Status of every department and place as of today.',total:'Total tasks',compl:'Completion',byDept:'By department',byLoc:'By place',details:'Task details by department',unassigned:'Unassigned',people:'Owners',issuesP:'Open issues',ordersP:'Production orders',inclDone:'Show done tasks',hideDone:'Hide done tasks',repTxt:'Groppi work follow-up report',noData:'No tasks.',qToday:'Today',qTom:'Tomorrow',q3:'In 3 days',q7:'In a week',prevM:'Previous month',nextM:'Next month',pick:'Pick a date from the calendar',lg:{task_new:'added a task',task_edit:'edited a task',status:'changed a task to',comment:'commented on a task',task_del:'deleted a task',issue_new:'logged an issue',issue_closed:'closed an issue',issue_open:'reopened an issue',order_new:'added a production order',order_st:'moved a production order to',check:'recorded the daily check for',group_new:'added a group',team:'updated the team'}}};
+const t=k=>T[lang][k];
+const LOC=[{id:'adly',ar:'جروبي عدلي',en:'Groppi Adly'},{id:'roxy',ar:'جروبي روكسي',en:'Groppi Roxy'},{id:'emad',ar:'أمريكين عماد الدين',en:'Americaine Emad El-Din'},{id:'soliman',ar:'أمريكين سليمان',en:'Americaine Soliman'},{id:'prod',ar:'قسم الإنتاج',en:'Production'},{id:'helio',ar:'مصر الجديدة',en:'Heliopolis'},{id:'hq',ar:'الإدارة العامة',en:'Head office'}];
+const CHECKLOC=['adly','roxy','emad','soliman','prod'];
+const CHK=['open','clean','staff','display','stock'];
+const PRI=['high','med','normal'],PEMO={high:'🔴',med:'🟠',normal:'🔵'};
+const ROUTES=['home','tasks','today','report','issues','production','daily','team','log'];
+const S={team:[],groups:[],tasks:[],issues:[],orders:[],checks:[],log:[],ok:false,uid:null,names:{}};
+const F={loc:'',own:'',st:'open',grp:'',closed:false};
+let db=null,user=null,assets=true,cmUnsub=null;const A={st:'boot',pw:'',me:null};const isAdmin=()=>!!(A.me&&A.me.role==='admin');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dnum=s=>{const[y,m,d]=String(s).split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const diff=s=>Math.round(dnum(s)-dnum(today()));
+const loc_=l=>lang==='ar'?'ar-EG-u-nu-latn':'en-GB';
+const fmtD=(s,long)=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(loc_(),long?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'short'})};
+const fmtT=ms=>new Date(ms).toLocaleString(loc_(),{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const locName=id=>{const l=LOC.find(x=>x.id===id);return l?l[lang]:''};
+const mem=id=>S.team.find(x=>x.id===id);
+const memName=id=>{const m=mem(id);return m?(lang==='en'&&m.nameEn?m.nameEn:m.name):''};
+const grp=id=>S.groups.find(g=>g.id===id);
+const grpName=g=>g?(lang==='en'&&g.en?g.en:g.ar):'—';
+const tTitle=x=>lang==='en'&&x.titleEn?x.titleEn:x.title;
+const isLate=x=>x.status!=='done'&&x.due&&diff(x.due)<0;
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='20'+d.slice(1);return d};
+const waLink=(p,msg)=>'https://wa.me/'+(p?waNum(p):'')+'?text='+encodeURIComponent(msg);
+const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)};
+const run=async fn=>{try{await fn();return true}catch(e){console.error(e);const c=e&&e.code;toast(c==='admin'?t('adminOnly'):c==='dup'?t('dupUser'):c==='self'?t('selfAdmin'):c==='net'?t('offline'):t('err'));return false}};
+const log=(k,x)=>db&&db.collection('log').add(Object.assign({k,by:S.uid||'',at:Date.now()},x)).catch(()=>{});
+const route=()=>{const h=location.hash.slice(1);return ROUTES.includes(h)?h:'home'};
+
+/* ---------- ordering & numbering ---------- */
+const sortedGroups=()=>[...S.groups].sort((a,b)=>PRI.indexOf(a.pri)-PRI.indexOf(b.pri)||(a.order||0)-(b.order||0));
+const taskSort=(a,b)=>(a.status==='done')-(b.status==='done')||String(a.due).localeCompare(String(b.due))||(a.created||0)-(b.created||0);
+const numbered=list=>{const out=[];let n=0;const gs=sortedGroups();const ids=new Set(gs.map(g=>g.id));for(const g of[...gs,null]){const its=list.filter(x=>g?x.group===g.id:!ids.has(x.group)).sort(taskSort);if(!its.length)continue;out.push({g,its:its.map(x=>({x,n:++n}))})}return out};
+
+/* ---------- pieces ---------- */
+const duePill=x=>{if(x.status==='done')return`<span class="pill s-done">${t('doneOn')}</span>`;if(!x.due)return'';const d=diff(x.due);return d<0?`<span class="pill d-late">${t('daysLate')(-d)}</span>`:d===0?`<span class="pill d-today">${t('dueToday')}</span>`:`<span class="pill d-ok">${esc(fmtD(x.due))} · ${t('daysLeft')(d)}</span>`};
+const taskRow=(x,n)=>`<div class="task ${isLate(x)?'late':''} ${x.status==='done'?'done':''}" data-task="${esc(x.id)}" tabindex="0" role="button"><span class="num">${n??''}</span><div><div class="tt">${esc(tTitle(x))}</div><div class="meta"><span>📍 ${esc(locName(x.loc))}</span><span>👤 ${esc(memName(x.owner)||'—')}</span>${x.ext?`<span>↔ ${esc(x.ext)}</span>`:''}<span class="pill s-${esc(x.status)}">${t(x.status)}</span></div></div>${duePill(x)}</div>`;
+const lateTasks=()=>S.tasks.filter(isLate).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
+
+/* ---------- views ---------- */
+const V={};
+V.home=()=>{const late=lateTasks();const td=today();
+const cards=LOC.map(l=>{const ts=S.tasks.filter(x=>x.loc===l.id&&x.status!=='done');const lt=ts.filter(isLate).length;const is=S.issues.filter(x=>x.loc===l.id&&x.status!=='closed').length;
+let foot='';if(CHECKLOC.includes(l.id)){const c=S.checks.find(c=>c.loc===l.id&&c.date===td);const all=c&&CHK.every(k=>c.items&&c.items[k]);foot=`<div class="chk ${all?'ok':''}">${all?t('checkDone'):t('checkNot')}</div>`}
+if(l.id==='prod'){const o=S.orders.filter(x=>x.status!=='done').length;foot+=`<div class="chk">${o} ${t('ordersOpen')}</div>`}
+return`<div class="card place ${lt?'bad':''}" data-loc="${l.id}" tabindex="0" role="button"><h3>${esc(l[lang])}</h3><div class="stats"><div><b>${ts.length}</b><small>${t('open')}</small></div><div class="${lt?'r':''}"><b>${lt}</b><small>${t('late')}</small></div><div class="${is?'r':''}"><b>${is}</b><small>${t('issuesOpen')}</small></div></div>${foot}</div>`}).join('');
+return`<h2>${t('homeT')}</h2><p class="sub">${esc(fmtD(td,1))} · ${t('homeS')}</p><div class="grid">${cards}</div>
+<div class="grp"><span class="dot p-high"></span><h3>${t('lateList')}</h3><button class="btn sm" data-go="tasks" data-new="1">${t('addTask')}</button></div>
+${late.length?`<div class="list">${late.map(x=>taskRow(x)).join('')}</div>`:`<div class="empty">${t('noLate')}</div>`}${remindersBlock(late)}`};
+const remindersBlock=late=>{if(!late.length)return'';const by={};late.forEach(x=>{(by[x.owner||'']=by[x.owner||'']||[]).push(x)});
+return`<div class="grp" id="rem"><span class="dot" style="background:#1f8f4e"></span><h3>${t('remT')}</h3></div><p class="note">${t('remS')}</p><div class="owners">${Object.entries(by).map(([o,its])=>{const m=mem(o);const nm=memName(o)||t('someone');const lines=its.map((x,i)=>`${i+1}. ${tTitle(x)} (${locName(x.loc)}) – ${fmtD(x.due)} – ${t('daysLate')(-diff(x.due))}`).join('\n');const msg=t('remMsg')(nm,lines);
+return`<div class="card"><span><b>${esc(nm)}</b> · ${t('tasksN')(its.length)}</span>${m&&m.phone?`<a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waLink(m.phone,msg))}">${t('waSend')}</a>`:`<span class="note">${t('noPhone')}</span>`}</div>`}).join('')}</div>`};
+V.tasks=()=>{let l=S.tasks.filter(x=>(!F.loc||x.loc===F.loc)&&(!F.own||x.owner===F.own)&&(!F.grp||x.group===F.grp)&&(F.st==='all'||(F.st==='done'?x.status==='done':x.status!=='done')));
+const opt=(v,lbl,cur)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(lbl)}</option>`;
+const gs=numbered(l);
+return`<div class="top"><div><h2>${t('tasks')}</h2></div><div class="row"><button class="btn" id="addGrp">${t('addGroup')}</button><button class="btn pri" id="addTask">${t('addTask')}</button></div></div>
+<div class="filters"><select id="fLoc" aria-label="${t('place')}">${opt('',t('allLoc'),F.loc)}${LOC.map(x=>opt(x.id,x[lang],F.loc)).join('')}</select><select id="fOwn" aria-label="${t('owner')}">${opt('',t('allOwn'),F.own)}${S.team.map(m=>opt(m.id,memName(m.id),F.own)).join('')}</select><select id="fGrp" aria-label="${t('group')}">${opt('',t('allGrp'),F.grp)}${sortedGroups().map(g=>opt(g.id,grpName(g),F.grp)).join('')}</select><select id="fSt" aria-label="${t('status')}">${opt('open',t('stOpen'),F.st)}${opt('done',t('stDone'),F.st)}${opt('all',t('stAll'),F.st)}</select></div>
+${gs.length?gs.map(({g,its})=>`<div class="grp"><span class="dot p-${esc(g?g.pri:'normal')}"></span><h3>${esc(grpName(g))}</h3>${g?`<button class="btn sm" data-editgrp="${esc(g.id)}">${t('edit')}</button>`:''}</div><div class="list">${its.map(({x,n})=>taskRow(x,n+'.')).join('')}</div>`).join(''):`<div class="empty">${t('noTasks')}</div>`}`};
+const actionText=()=>{const open=S.tasks.filter(x=>x.status!=='done');let s=t('actHead')+'\n'+fmtD(today(),1)+'\n';
+numbered(open).forEach(({g,its})=>{s+=`\n${PEMO[g?g.pri:'normal']} ${grpName(g)}${g?' – '+t(g.pri):''}\n\n`;its.forEach(({x,n})=>{const o=memName(x.owner);s+=`* ${n}. ${tTitle(x)}${o?' – '+o:''}${x.ext?' / '+x.ext:''} (${fmtD(x.due)}${isLate(x)?' – '+t('lateTag'):''})\n`})});return s.trim()};
+V.today=()=>`<div class="top"><div><h2>${t('todayT')}</h2><p class="sub">${t('todayS')}</p></div><div class="row"><button class="btn" id="cpAct">${t('copy')}</button><a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink('',actionText()))}">${t('waSend')}</a></div></div><pre class="sheet" dir="auto">${esc(actionText())}</pre>`;
+V.issues=()=>{const l=S.issues.filter(x=>F.closed||x.status!=='closed').sort((a,b)=>(a.status==='closed')-(b.status==='closed')||['high','med','low'].indexOf(a.sev)-['high','med','low'].indexOf(b.sev)||(b.created||0)-(a.created||0));
+return`<div class="top"><div><h2>${t('issuesT')}</h2><p class="sub">${t('issuesS')}</p></div><div class="row"><button class="btn" id="tglClosed">${F.closed?t('stOpen'):t('showClosed')}</button><button class="btn pri" id="addIssue">${t('addIssue')}</button></div></div>
+${l.length?`<div class="grid">${l.map(x=>`<div class="card"><div class="row"><span class="pill ${x.sev==='high'?'d-late':x.sev==='med'?'d-today':'s-new'}">${t('sev'+x.sev)}</span><span class="pill ${x.status==='closed'?'s-done':'s-doing'}">${x.status==='closed'?t('issueClosed'):t('issueOpen')}</span></div><h3 style="margin-top:8px">${esc(x.title)}</h3><div class="meta"><span>📍 ${esc(locName(x.loc))}</span><span>${esc(fmtT(x.created||0))}</span></div>${x.desc?`<p style="margin:8px 0 0">${esc(x.desc)}</p>`:''}${imgSrc(x.img)?`<img class="thumb" alt="" src="${imgSrc(x.img)}">`:''}<div class="row" style="margin-top:10px">${x.status==='closed'?`<button class="btn sm" data-iss="${esc(x.id)}" data-act="open">${t('reopen')}</button>`:`<button class="btn sm" data-iss="${esc(x.id)}" data-act="close">${t('closeIssue')}</button>${x.task?`<span class="note">${t('linked')}</span>`:`<button class="btn sm" data-iss="${esc(x.id)}" data-act="task">${t('toTask')}</button>`}`}</div></div>`).join('')}</div>`:`<div class="empty">${t('noIssues')}</div>`}`};
+const OST=['req','prep','done'],OLBL={req:'req_',prep:'prep',done:'deliv'};
+V.production=()=>{const l=S.orders.filter(x=>F.closed||x.status!=='done').sort((a,b)=>(a.status==='done')-(b.status==='done')||String(a.need).localeCompare(String(b.need)));
+return`<div class="top"><div><h2>${t('prodT')}</h2><p class="sub">${t('prodS')}</p></div><div class="row"><button class="btn" id="tglClosed">${F.closed?t('stOpen'):t('showClosed')}</button><button class="btn pri" id="addOrder">${t('addOrder')}</button></div></div>
+${l.length?`<div class="grid">${l.map(x=>{const i=OST.indexOf(x.status);return`<div class="card"><div class="row"><span class="pill ${x.status==='done'?'s-done':x.status==='prep'?'s-doing':'s-new'}">${t(OLBL[x.status]||'req_')}</span>${x.need?`<span class="pill ${x.status!=='done'&&diff(x.need)<0?'d-late':'d-ok'}">${t('need')} ${esc(fmtD(x.need))}</span>`:''}</div><h3 style="margin-top:8px">${esc(locName(x.from))}</h3><p style="margin:6px 0;white-space:pre-wrap">${esc(x.items)}</p>${x.note?`<p class="note">${t('quality')}: ${esc(x.note)}</p>`:''}<div class="row">${i<2?`<button class="btn sm pri" data-ord="${esc(x.id)}" data-act="next">${t('next')}: ${t(OLBL[OST[i+1]])}</button>`:''}<button class="btn sm" data-ord="${esc(x.id)}" data-act="edit">${t('edit')}</button></div></div>`}).join('')}</div>`:`<div class="empty">${t('noOrders')}</div>`}`};
+V.daily=()=>{const td=today();return`<h2>${t('dailyT')}</h2><p class="sub">${esc(t('dailyS')(fmtD(td,1)))}</p><div class="grid">${CHECKLOC.map(id=>{const c=S.checks.find(c=>c.loc===id&&c.date===td)||{};const it=c.items||{};
+return`<div class="card"><h3 style="font:700 20px/1.2 Amiri,serif">${esc(locName(id))}</h3><div class="toggles">${CHK.map(k=>`<button class="tg ${it[k]?'on':''}" data-chk="${id}" data-k="${k}" aria-pressed="${!!it[k]}"><i>${it[k]?'✓':''}</i>${t('c_'+k)}</button>`).join('')}</div>${c.note?`<p class="note">📝 ${esc(c.note)}</p>`:''}<div class="row" style="margin-top:8px"><button class="btn sm" data-chknote="${id}">${t('addNote')}</button>${c.at?`<span class="note">${esc(fmtT(c.at))}</span>`:''}</div></div>`}).join('')}</div>`};
+V.team=()=>`<div class="top"><div><h2>${t('teamT')}</h2><p class="sub">${t('teamS')}${isAdmin()?' '+t('firstPass'):''}</p></div>${isAdmin()?`<button class="btn pri" id="addMem">${t('addMember')}</button>`:''}</div><div class="grid">${S.team.map(m=>`<div class="card place ${m.active===false?'off':''}" ${isAdmin()?`data-mem="${esc(m.id)}" tabindex="0" role="button"`:''} style="border-top-color:var(--goldbg)"><h3>${esc(memName(m.id))}</h3><p class="note" style="margin:2px 0">${esc(lang==='en'&&m.deptEn?m.deptEn:m.dept)}</p><div class="meta"><span class="role">${m.role==='admin'?t('admin'):t('manager')}</span>${m.active===false?`<span class="pill d-late">${t('inactive')}</span>`:''}<span dir="ltr">👤 ${esc(m.username||'')}</span></div><div class="meta"><span dir="ltr">📱 ${esc(m.phone||'—')}</span>${m.email?`<span dir="ltr">✉ ${esc(m.email)}</span>`:''}</div><div class="meta"><span>${t('open')}: ${S.tasks.filter(x=>x.owner===m.id&&x.status!=='done').length}</span><span style="color:var(--red)">${t('late')}: ${S.tasks.filter(x=>x.owner===m.id&&isLate(x)).length}</span></div></div>`).join('')}</div>`;
+V.log=()=>`<h2>${t('logT')}</h2><p class="sub">${t('logS')}</p>${S.log.length?S.log.map(x=>`<div class="logline"><time>${esc(fmtT(x.at||0))}</time><div><b>${esc(memName(x.by)||t('someone'))}</b> ${esc(t('lg')[x.k]||'')} ${x.to?esc(t(x.to)||x.to):''} ${x.title?`«${esc(x.title)}»`:''}${x.loc?' '+esc(locName(x.loc)):''}</div></div>`).join(''):`<div class="empty">${t('noLog')}</div>`}`;
+
+const deptOf=x=>{const m=mem(x.owner);return m?(lang==='en'&&m.deptEn?m.deptEn:m.dept)||t('unassigned'):t('unassigned')};
+const agg=l=>{const o={tot:l.length,new:0,doing:0,done:0,late:0};l.forEach(x=>{o[x.status]=(o[x.status]||0)+1;if(isLate(x))o.late++});o.pct=o.tot?Math.round(o.done/o.tot*100):0;return o};
+const groupBy=(l,f)=>{const m=new Map();l.forEach(x=>{const k=f(x);m.has(k)||m.set(k,[]);m.get(k).push(x)});return[...m.entries()]};
+const deptOrder=()=>{const seen=[];S.team.forEach(m=>{const d=(lang==='en'&&m.deptEn?m.deptEn:m.dept)||t('unassigned');if(!seen.includes(d))seen.push(d)});return seen};
+const sumTable=(rows,head)=>`<div class="tw"><table><thead><tr><th>${head}</th><th class="n">${t('total')}</th><th class="n">${t('new')}</th><th class="n">${t('doing')}</th><th class="n">${t('done')}</th><th class="n">${t('late')}</th><th>${t('compl')}</th></tr></thead><tbody>${rows.map(([k,l])=>{const a=agg(l);return`<tr><td>${esc(k)}</td><td class="n">${a.tot}</td><td class="n">${a.new}</td><td class="n">${a.doing}</td><td class="n">${a.done}</td><td class="n ${a.late?'r':''}">${a.late}</td><td><div class="row" style="flex-wrap:nowrap"><div class="bar_"><i style="width:${a.pct}%"></i></div><span>${a.pct}%</span></div></td></tr>`}).join('')}</tbody></table></div>`;
+const repData=()=>{const all=S.tasks;const ord=deptOrder();const byD=groupBy(all,deptOf).sort((a,b)=>(ord.indexOf(a[0])+1||99)-(ord.indexOf(b[0])+1||99));const byL=LOC.map(l=>[l[lang],all.filter(x=>x.loc===l.id)]).filter(r=>r[1].length);return{all,byD,byL}};
+const repText=()=>{const{all,byD}=repData();const a=agg(all);let s=`${t('repTxt')}\n${fmtD(today(),1)}\n\n${t('total')}: ${a.tot} | ${t('new')}: ${a.new} | ${t('doing')}: ${a.doing} | ${t('done')}: ${a.done} | ${t('late')}: ${a.late} | ${t('compl')}: ${a.pct}%\n`;
+byD.forEach(([d,l])=>{const g=agg(l);s+=`\n▪ ${d} — ${g.done}/${g.tot} ${t('done')}${g.late?` – ⚠ ${g.late} ${t('late')}`:''}\n`;l.filter(x=>F.rdone||x.status!=='done').sort(taskSort).forEach(x=>{s+=`  - ${tTitle(x)} (${memName(x.owner)||'—'}) – ${t(x.status)} – ${fmtD(x.due)}${isLate(x)?' – '+t('daysLate')(-diff(x.due)):''}\n`})});
+const oi=S.issues.filter(x=>x.status!=='closed').length,oo=S.orders.filter(x=>x.status!=='done').length;s+=`\n${t('issuesP')}: ${oi} | ${t('ordersP')}: ${oo}`;return s};
+V.report=()=>{const{all,byD,byL}=repData();if(!all.length)return`<h2>${t('repT')}</h2><div class="empty">${t('noData')}</div>`;const a=agg(all);
+const oi=S.issues.filter(x=>x.status!=='closed').length,oo=S.orders.filter(x=>x.status!=='done').length;
+return`<div class="top"><div><h2>${t('repT')}</h2><p class="sub">${esc(fmtD(today(),1))} · ${t('repS')}</p></div><div class="row"><button class="btn" id="cpRep">${t('copy')}</button><a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink('',repText()))}">${t('waSend')}</a></div></div>
+<div class="kpis"><div><b>${a.tot}</b><small>${t('total')}</small></div><div><b>${a.new}</b><small>${t('new')}</small></div><div><b>${a.doing}</b><small>${t('doing')}</small></div><div class="g"><b>${a.done}</b><small>${t('done')}</small></div><div class="${a.late?'r':''}"><b>${a.late}</b><small>${t('late')}</small></div><div><b>${a.pct}%</b><small>${t('compl')}</small></div><div class="${oi?'r':''}"><b>${oi}</b><small>${t('issuesP')}</small></div><div><b>${oo}</b><small>${t('ordersP')}</small></div></div>
+<div class="grp"><h3>${t('byDept')}</h3></div>${sumTable(byD,t('dept').replace(/ \(.*\)/,''))}
+<div class="grp"><h3>${t('byLoc')}</h3></div>${sumTable(byL,t('place'))}
+<div class="grp"><h3>${t('details')}</h3><button class="btn sm" id="tglRd">${F.rdone?t('hideDone'):t('inclDone')}</button></div>
+${byD.map(([d,l])=>{const its=l.filter(x=>F.rdone||x.status!=='done').sort(taskSort);return its.length?`<div class="dept"><h3>${esc(d)}</h3><div class="list">${its.map(x=>taskRow(x)).join('')}</div></div>`:''}).join('')}`};
+
+/* ---------- render ---------- */
+let slow=false;
+const render=()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t('app');
+$('#ttl').firstChild.nodeValue=t('app');$('#ttlsub').textContent=t('appsub');$('#lang').textContent=t('other');
+const r=route(),late=lateTasks().length,oi=S.issues.filter(x=>x.status!=='closed').length;
+$('#nav').innerHTML=ROUTES.map(k=>`<a href="#${k}" class="${k===r?'on':''}">${t(k)}${k==='tasks'&&late?`<span class="n">${late}</span>`:''}${k==='issues'&&oi?`<span class="n">${oi}</span>`:''}</a>`).join('');
+const mb=$('#meBtn');mb.hidden=A.st!=='app';if(A.me)mb.textContent='👤 '+(lang==='en'&&A.me.nameEn?A.me.nameEn:A.me.name);
+if(A.st!=='app'){$('#nav').innerHTML='';authView();return}
+const banner=late&&r!=='home'?`<div class="alert"><span>⚠ ${esc(t('overN')(late))}</span><a class="btn sm red" href="#home" data-rem="1">${t('remind')}</a></div>`:late?`<div class="alert"><span>⚠ ${esc(t('overN')(late))}</span><button class="btn sm red" data-rem="1">${t('remind')}</button></div>`:'';
+$('#main').innerHTML=(slow&&!S.ok?`<p class="note">${t('slow')}</p>`:'')+banner+V[r]()};
+addEventListener('hashchange',()=>{F.closed=false;render();scrollTo(0,0)});
+$('#lang').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('gf-lang',lang)}catch(e){}render()};
+
+/* ---------- dialog ---------- */
+const ov=$('#ov'),dlg=$('#dlg');let lastFocus=null;
+const openD=(html,bind)=>{lastFocus=document.activeElement;dlg.innerHTML=html;ov.classList.add('on');bind&&bind();const f=dlg.querySelector('input,select,textarea,button');f&&f.focus()};
+const closeD=()=>{ov.classList.remove('on');dlg.innerHTML='';if(cmUnsub){cmUnsub();cmUnsub=null}lastFocus&&lastFocus.focus&&lastFocus.focus()};
+ov.addEventListener('click',e=>{if(e.target===ov)closeD()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))closeD()});
+const v=id=>{const e=dlg.querySelector('#'+id);return e?e.value.trim():''};
+const sel=(id,items,cur)=>`<select id="${id}">${items.map(([k,l])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const fld=(lbl,inner)=>`<div class="f"><label>${lbl}</label>${inner}</div>`;
+const upload=inp=>new Promise(res=>{const f=inp&&inp.files&&inp.files[0];if(!f)return res(null);const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
+const imgSrc=v=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(v||''))?v:'';
+
+const WD={ar:['سبت','أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة'],en:['Sat','Sun','Mon','Tue','Wed','Thu','Fri']};
+const ds_=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mountCal=(inp,box)=>{let[y,m]=(inp.value||today()).split('-').map(Number);const rtl=lang==='ar';
+const draw=()=>{const first=new Date(y,m-1,1),off=(first.getDay()+1)%7,n=new Date(y,m,0).getDate(),td=today(),sel=inp.value;let c='';for(let i=0;i<off;i++)c+='<span></span>';
+for(let d=1;d<=n;d++){const s=y+'-'+pad(m)+'-'+pad(d);c+=`<button type="button" class="cd${s===sel?' sel':''}${s===td?' td':''}${s<td?' past':''}" data-d="${s}" aria-pressed="${s===sel}">${d}</button>`}
+box.innerHTML=`<div class="calh"><button type="button" class="btn sm" data-m="-1" aria-label="${t('prevM')}">${rtl?'›':'‹'}</button><b>${esc(first.toLocaleDateString(loc_(),{month:'long',year:'numeric'}))}</b><button type="button" class="btn sm" data-m="1" aria-label="${t('nextM')}">${rtl?'‹':'›'}</button></div><div class="quick">${[['0','qToday'],['1','qTom'],['3','q3'],['7','q7']].map(([q,k])=>`<button type="button" class="btn sm" data-q="${q}">${t(k)}</button>`).join('')}</div><div class="calg">${WD[lang].map(w=>`<small>${w}</small>`).join('')}${c}</div><p class="calsel">${sel?esc(fmtD(sel,1)):t('pick')}</p>`};
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();if(b.dataset.m){m+=+b.dataset.m;if(m<1){m=12;y--}if(m>12){m=1;y++}}else if(b.dataset.d){inp.value=b.dataset.d}else if(b.dataset.q){const d=new Date();d.setDate(d.getDate()+ +b.dataset.q);inp.value=ds_(d);y=d.getFullYear();m=d.getMonth()+1}draw()};draw()};
+const calFld=(lbl,id,val)=>`<div class="f"><label>${lbl}</label><input type="hidden" id="${id}" value="${esc(val||'')}"><div class="cal" id="${id}_c"></div></div>`;
+const bindCal=id=>mountCal(dlg.querySelector('#'+id),dlg.querySelector('#'+id+'_c'));
+
+const taskForm=(x,preset)=>{x=x||Object.assign({status:'new',loc:'hq',group:(sortedGroups()[0]||{}).id||'',owner:''},preset||{});
+openD(`<h3>${x.id?t('edit'):t('addTask')}</h3>${fld(t('title'),`<input id="ti" value="${esc(x.title||'')}">`)}
+<div class="f2">${fld(t('group'),sel('gr',sortedGroups().map(g=>[g.id,grpName(g)]),x.group))}${fld(t('place'),sel('lo',LOC.map(l=>[l.id,l[lang]]),x.loc))}</div>
+<div class="f2">${fld(t('owner'),sel('ow',[['','—'],...S.team.map(m=>[m.id,memName(m.id)])],x.owner))}${fld(t('ext'),`<input id="ex" value="${esc(x.ext||'')}">`)}</div>
+${calFld(t('due'),'du',x.due)}${fld(t('status'),sel('st',['new','doing','done'].map(s=>[s,t(s)]),x.status))}
+${fld(t('notes'),`<textarea id="no">${esc(x.note||'')}</textarea>`)}
+<div class="row" style="justify-content:space-between"><div class="row"><button class="btn pri" id="sv">${t('save')}</button><button class="btn" id="cx">${t('cancel')}</button></div>${x.id&&isAdmin()?`<button class="btn" id="dl" style="color:var(--red)">${t('del')}</button>`:''}</div><div id="dq"></div>`,()=>{
+bindCal('du');$('#cx').onclick=closeD;
+$('#sv').onclick=async()=>{const d={title:v('ti'),group:v('gr'),loc:v('lo'),owner:v('ow'),ext:v('ex'),due:v('du'),status:v('st'),note:v('no'),updated:Date.now()};if(!d.title||!d.due){toast(t('req'));return}
+if(x.id&&d.title!==x.title)d.titleEn='';
+if(d.status==='done'&&x.status!=='done')d.doneAt=Date.now();
+const ok=await run(async()=>{if(x.id){await db.doc('tasks/'+x.id).update(d);log(x.status!==d.status?'status':'task_edit',{title:d.title,to:x.status!==d.status?d.status:''})}else{d.created=Date.now();d.by=S.uid||'';const r=await db.collection('tasks').add(d);log('task_new',{title:d.title,loc:d.loc});if(preset&&preset.issue)await db.doc('issues/'+preset.issue).update({task:r.id})}});
+if(ok){toast(t('saved'));closeD()}};
+const dl=$('#dl');if(dl)dl.onclick=()=>{$('#dq').innerHTML=`<p class="note" style="color:var(--red)">${t('delQ')}</p><button class="btn red" id="dly">${t('yesDel')}</button>`;$('#dly').onclick=async()=>{if(await run(()=>db.doc('tasks/'+x.id).delete())){log('task_del',{title:x.title});closeD()}}};})};
+
+const taskView=id=>{const x=S.tasks.find(t=>t.id===id);if(!x)return;const m=mem(x.owner);const d=x.due?diff(x.due):0;
+const msg=t('oneMsg')(memName(x.owner)||'',tTitle(x),locName(x.loc),fmtD(x.due),-d);
+openD(`<h3>${esc(tTitle(x))}</h3><div class="meta" style="margin-bottom:8px"><span>${esc(grpName(grp(x.group)))}</span><span>📍 ${esc(locName(x.loc))}</span><span>👤 ${esc(memName(x.owner)||'—')}</span>${x.ext?`<span>↔ ${esc(x.ext)}</span>`:''}</div><div class="row">${duePill(x)}<span class="note">${t('due')}: ${esc(fmtD(x.due,1))}</span></div>${x.note?`<p style="white-space:pre-wrap">${esc(x.note)}</p>`:''}
+<div class="row" style="margin:12px 0">${['new','doing','done'].map(s=>`<button class="btn sm ${x.status===s?'pri':''}" data-setst="${s}">${t(s)}</button>`).join('')}</div>
+<div class="row" style="margin-bottom:12px"><button class="btn sm" id="ed">${t('edit')}</button>${isLate(x)?(m&&m.phone?`<a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waLink(m.phone,msg))}">${t('waRem')}</a>`:`<span class="note">${t('noPhone')}</span>`):''}<button class="btn sm" id="cx">${t('close')}</button></div>
+<h3 style="font-size:18px;font-family:inherit">${t('comments')}</h3><div id="cms"><p class="note">${t('loading')}</p></div>
+<textarea id="cm" placeholder="${t('addCm')}"></textarea>${assets?fld(t('photo'),`<input type="file" id="ph" accept="image/*">`):''}<button class="btn pri" id="cs">${t('send')}</button>`,()=>{
+$('#cx').onclick=closeD;$('#ed').onclick=()=>{closeD();taskForm(x)};
+dlg.querySelectorAll('[data-setst]').forEach(b=>b.onclick=async()=>{const s=b.dataset.setst;if(s===x.status)return;const u={status:s,updated:Date.now()};if(s==='done')u.doneAt=Date.now();if(await run(()=>db.doc('tasks/'+x.id).update(u))){log('status',{title:x.title,to:s});closeD()}});
+const col=db.doc('tasks/'+x.id).collection('comments');
+cmUnsub=col.orderBy('at').onSnapshot(async s=>{const ds=s.docs.map(d=>Object.assign({id:d.id},d.data()));await names(ds.map(c=>c.by));const el=$('#cms');if(!el)return;el.innerHTML=ds.length?ds.map(c=>`<div class="cm"><small>${esc(memName(c.by)||t('someone'))} · ${esc(fmtT(c.at||0))}</small>${esc(c.text)}${imgSrc(c.img)?`<img alt="" src="${imgSrc(c.img)}">`:''}</div>`).join(''):''},()=>{});
+$('#cs').onclick=async()=>{const txt=v('cm');const ph=dlg.querySelector('#ph');if(!txt&&!(ph&&ph.files.length))return;$('#cs').disabled=true;
+await run(async()=>{const img=await upload(ph);await col.add({text:txt,img:img||'',by:S.uid||'',at:Date.now()});await db.doc('tasks/'+x.id).update({updated:Date.now()});log('comment',{title:x.title});$('#cm').value='';if(ph)ph.value=''});const b=$('#cs');if(b)b.disabled=false}})};
+
+const groupForm=g=>{g=g||{pri:'normal'};openD(`<h3>${g.id?t('edit'):t('addGroup')}</h3>${fld(t('grpName'),`<input id="ga" value="${esc(g.ar||'')}">`)}${fld(t('grpNameEn'),`<input id="ge" value="${esc(g.en||'')}" dir="ltr">`)}${fld(t('priority'),sel('gp',PRI.map(p=>[p,PEMO[p]+' '+t(p)]),g.pri))}<div class="row"><button class="btn pri" id="sv">${t('save')}</button><button class="btn" id="cx">${t('cancel')}</button></div>`,()=>{$('#cx').onclick=closeD;$('#sv').onclick=async()=>{const d={ar:v('ga'),en:v('ge'),pri:v('gp')};if(!d.ar){toast(t('req'));return}if(await run(async()=>{if(g.id)await db.doc('groups/'+g.id).update(d);else{d.order=Date.now();await db.collection('groups').add(d);log('group_new',{title:d.ar})}})){closeD()}}})};
+
+const issueForm=()=>openD(`<h3>${t('addIssue')}</h3>${fld(t('title'),`<input id="ti">`)}<div class="f2">${fld(t('place'),sel('lo',LOC.map(l=>[l.id,l[lang]]),'adly'))}${fld(t('sev'),sel('sv_',['high','med','low'].map(s=>[s,t('sev'+s)]),'med'))}</div>${fld(t('desc'),`<textarea id="de"></textarea>`)}${assets?fld(t('photo'),`<input type="file" id="ph" accept="image/*">`):''}<div class="row"><button class="btn pri" id="sv">${t('save')}</button><button class="btn" id="cx">${t('cancel')}</button></div>`,()=>{$('#cx').onclick=closeD;$('#sv').onclick=async()=>{const d={title:v('ti'),loc:v('lo'),sev:v('sv_'),desc:v('de'),status:'open',created:Date.now(),by:S.uid||''};if(!d.title){toast(t('req'));return}$('#sv').disabled=true;if(await run(async()=>{d.img=(await upload(dlg.querySelector('#ph')))||'';await db.collection('issues').add(d);log('issue_new',{title:d.title,loc:d.loc})})){toast(t('saved'));closeD()}else{const b=$('#sv');if(b)b.disabled=false}}});
+
+const orderForm=x=>{x=x||{from:'adly',status:'req'};openD(`<h3>${x.id?t('edit'):t('addOrder')}</h3><div>${fld(t('from'),sel('fr',LOC.filter(l=>l.id!=='prod').map(l=>[l.id,l[lang]]),x.from))}</div>${calFld(t('need'),'nd',x.need||today())}${fld(t('items'),`<textarea id="it">${esc(x.items||'')}</textarea>`)}${fld(t('status'),sel('st',OST.map(s=>[s,t(OLBL[s])]),x.status))}${fld(t('quality'),`<input id="qn" value="${esc(x.note||'')}">`)}<div class="row"><button class="btn pri" id="sv">${t('save')}</button><button class="btn" id="cx">${t('cancel')}</button>${x.id&&isAdmin()?`<button class="btn" id="dl" style="color:var(--red)">${t('del')}</button>`:''}</div><div id="dq"></div>`,()=>{bindCal('nd');$('#cx').onclick=closeD;
+$('#sv').onclick=async()=>{const d={from:v('fr'),need:v('nd'),items:v('it'),status:v('st'),note:v('qn'),updated:Date.now()};if(!d.items){toast(t('req'));return}if(await run(async()=>{if(x.id){await db.doc('orders/'+x.id).update(d);if(d.status!==x.status)log('order_st',{to:OLBL[d.status],loc:d.from})}else{d.created=Date.now();d.by=S.uid||'';await db.collection('orders').add(d);log('order_new',{loc:d.from})}}))closeD()};
+const dl=$('#dl');if(dl)dl.onclick=()=>{$('#dq').innerHTML=`<p class="note" style="color:var(--red)">${t('delQ')}</p><button class="btn red" id="dly">${t('yesDel')}</button>`;$('#dly').onclick=async()=>{if(await run(()=>db.doc('orders/'+x.id).delete()))closeD()}}})};
+
+const memForm=m=>{if(!isAdmin())return;m=m||{role:'manager',active:true};openD(`<h3>${m.id?t('edit'):t('addMember')}</h3><div class="f2">${fld(t('name'),`<input id="na" value="${esc(m.name||'')}">`)}${fld(t('nameEn'),`<input id="ne" dir="ltr" value="${esc(m.nameEn||'')}">`)}</div><div class="f2">${fld(t('dept'),`<input id="dp" value="${esc(m.dept||'')}">`)}${fld(t('deptEn'),`<input id="de" dir="ltr" value="${esc(m.deptEn||'')}">`)}</div><div class="f2">${fld(t('phone'),`<input id="ph" type="tel" dir="ltr" value="${esc(m.phone||'')}">`)}${fld(t('email'),`<input id="em" type="email" dir="ltr" value="${esc(m.email||'')}">`)}</div><div class="f2">${fld(t('username'),`<input id="un" dir="ltr" autocapitalize="none" autocomplete="off" value="${esc(m.username||'')}" placeholder="name.groppi">`)}${fld(t('role'),sel('rl',[['manager',t('manager')],['admin',t('admin')]],m.role))}</div>${m.id?`<label class="tg ${m.active!==false?'on':''}" style="margin-bottom:12px"><input type="checkbox" id="ac" ${m.active!==false?'checked':''} style="min-height:auto"> ${t('active')}</label>`:`<p class="note">${t('firstPass')}</p>`}<div class="row" style="justify-content:space-between"><div class="row"><button class="btn pri" id="sv">${t('save')}</button><button class="btn" id="cx">${t('cancel')}</button></div>${m.id?`<button class="btn" id="rs">${t('resetPass')}</button>`:''}</div><div id="dq"></div>`,()=>{$('#cx').onclick=closeD;
+const na=dlg.querySelector('#na'),un=dlg.querySelector('#un'),ne=dlg.querySelector('#ne');let auto=!m.id;un.oninput=()=>{auto=false};const sug=()=>{if(!auto)return;const b=(ne.value||'').toLowerCase().trim().split(/\s+/)[0].replace(/[^a-z0-9]/g,'');if(b)un.value=b+'.groppi'};ne.oninput=sug;
+$('#sv').onclick=async()=>{const d={id:m.id||'',name:v('na'),nameEn:v('ne'),dept:v('dp'),deptEn:v('de'),phone:v('ph'),email:v('em'),username:v('un').toLowerCase(),role:v('rl'),active:m.id?dlg.querySelector('#ac').checked:true};if(!d.name||!d.username){toast(t('req'));return}if(await run(async()=>{await rpc('user_save',{p_token:TOKEN(),p_user:d});await loadTeam();log('team',{title:d.name})})){toast(t('saved'));closeD()}};
+const rs=$('#rs');if(rs)rs.onclick=()=>{$('#dq').innerHTML=`<p class="note">${t('resetQ')}</p><button class="btn red" id="rsy">${t('resetPass')}</button>`;$('#rsy').onclick=async()=>{if(await run(()=>rpc('user_reset',{p_token:TOKEN(),p_id:m.id}))){toast(t('resetOk'));closeD()}}}})};
+
+const chkNote=id=>{const td=today(),c=S.checks.find(c=>c.loc===id&&c.date===td)||{};openD(`<h3>${esc(locName(id))}</h3>${fld(t('notes'),`<textarea id="no">${esc(c.note||'')}</textarea>`)}<div class="row"><button class="btn pri" id="sv">${t('save')}</button><button class="btn" id="cx">${t('cancel')}</button></div>`,()=>{$('#cx').onclick=closeD;$('#sv').onclick=async()=>{if(await run(()=>db.doc('checks/'+td+'_'+id).set({date:td,loc:id,items:Object.assign({},c.items||{}),note:v('no'),by:S.uid||'',at:Date.now()})))closeD()}})};
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',async e=>{const el=e.target.closest('button,[data-task],[data-loc],[data-mem],a');if(!el||dlg.contains(el))return;const ds=el.dataset;
+if(el.id==='addTask'||ds.new){e.preventDefault();if(ds.go&&route()!=='tasks')location.hash='tasks';taskForm(null,F.loc?{loc:F.loc}:null);return}
+if(ds.rem){if(route()==='home'){e.preventDefault();const r=$('#rem');r&&r.scrollIntoView({behavior:'smooth'})}else{setTimeout(()=>{const r=$('#rem');r&&r.scrollIntoView()},60)}return}
+if(ds.task){taskView(ds.task);return}
+if(ds.loc){F.loc=ds.loc;F.own='';F.grp='';F.st='open';location.hash='tasks';return}
+if(ds.mem){memForm(mem(ds.mem));return}
+if(el.id==='addGrp'){groupForm();return}
+if(ds.editgrp){groupForm(grp(ds.editgrp));return}
+if(el.id==='cpRep'){try{await navigator.clipboard.writeText(repText());toast(t('copied'))}catch(x){toast(t('err'))}return}
+if(el.id==='tglRd'){F.rdone=!F.rdone;render();return}
+if(el.id==='cpAct'){try{await navigator.clipboard.writeText(actionText());toast(t('copied'))}catch(x){toast(t('err'))}return}
+if(el.id==='addIssue'){issueForm();return}
+if(el.id==='tglClosed'){F.closed=!F.closed;render();return}
+if(ds.iss){const x=S.issues.find(i=>i.id===ds.iss);if(!x)return;if(ds.act==='task'){taskForm(null,{title:x.title,loc:x.loc,note:x.desc||'',issue:x.id});return}const st=ds.act==='close'?'closed':'open';if(await run(()=>db.doc('issues/'+x.id).update(st==='closed'?{status:st,closedAt:Date.now()}:{status:st})))log(st==='closed'?'issue_closed':'issue_open',{title:x.title,loc:x.loc});return}
+if(el.id==='addOrder'){orderForm();return}
+if(ds.ord){const x=S.orders.find(o=>o.id===ds.ord);if(!x)return;if(ds.act==='edit'){orderForm(x);return}const nx=OST[OST.indexOf(x.status)+1];if(nx&&await run(()=>db.doc('orders/'+x.id).update({status:nx,updated:Date.now()})))log('order_st',{to:OLBL[nx],loc:x.from});return}
+if(ds.chk){const id=ds.chk,k=ds.k,td=today(),c=S.checks.find(c=>c.loc===id&&c.date===td)||{};const items=Object.assign({},c.items||{});items[k]=!items[k];const was=CHK.every(q=>(c.items||{})[q]);
+if(await run(()=>db.doc('checks/'+td+'_'+id).set({date:td,loc:id,items,note:c.note||'',by:S.uid||'',at:Date.now()}))&&!was&&CHK.every(q=>items[q]))log('check',{loc:id});return}
+if(ds.chknote){chkNote(ds.chknote);return}
+if(el.id==='addMem'){memForm();return}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-task],[data-loc],[data-mem]')&&!dlg.contains(e.target)){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{const m={fLoc:'loc',fOwn:'own',fGrp:'grp',fSt:'st'}[e.target.id];if(m){F[m]=e.target.value;render()}});
+
+/* ---------- names ---------- */
+const names=async()=>{S.team.forEach(m=>{S.names[m.id]=lang==='en'&&m.nameEn?m.nameEn:m.name})};
+
+/* ---------- server (Supabase) ---------- */
+const CFG={url:'https://wdzzmrhwjarhvpqosqhq.supabase.co',key:'sb_publishable_RSNZKqSYzL4Q48mI3iNYng_FOT3GzZ0'};
+const cfgOk=()=>/^https:\/\//.test(CFG.url)&&CFG.key.length>20;
+const TOKEN=()=>{try{return localStorage.getItem('gm-token')}catch(e){return null}};
+const setToken=v=>{try{v?localStorage.setItem('gm-token',v):localStorage.removeItem('gm-token')}catch(e){}};
+const rpc=async(fn,args)=>{let r;try{r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json'},/^eyJ/.test(CFG.key)?{Authorization:'Bearer '+CFG.key}:{}),body:JSON.stringify(args||{})})}catch(e){throw{code:'net'}}
+const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+if(!r.ok){const m=String(j&&j.message||'');const code=/\bAUTH\b/.test(m)?'auth':/BAD_LOGIN/.test(m)?'bad_login':/BAD_OLD/.test(m)?'bad_old':/WEAK/.test(m)?'weak':/ADMIN_ONLY/.test(m)?'admin':/DUP/.test(m)?'dup':/SELF/.test(m)?'self':'err';if(code==='auth'&&A.st==='app'){signOut(true)}throw{code,message:m}}return j};
+
+/* ---------- local copy of the shared data ---------- */
+const CACHE=new Map(),LIS=new Set();let since=null,LOADED=false,pollT=0;
+const km=k=>{if(!CACHE.has(k))CACHE.set(k,new Map());return CACHE.get(k)};
+const emit=ks=>LIS.forEach(l=>{if(!ks||ks.has(l.kind))l.fire()});
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const mkQuery=(kind,flt,ord,lim)=>{flt=flt||[];const q={
+ where:(f,op,v)=>mkQuery(kind,[...flt,[f,op,v]],ord,lim),
+ orderBy:(f,d)=>mkQuery(kind,flt,[f,d||'asc'],lim),
+ limit:n=>mkQuery(kind,flt,ord,n),
+ docs(){let a=[...km(kind).entries()].map(([id,d])=>({id,data:()=>d}));a=a.filter(x=>flt.every(([f,op,v])=>op!=='=='||x.data()[f]===v));
+  if(ord){const[f,dir]=ord;a.sort((p,o)=>{const A_=p.data()[f],B_=o.data()[f];const c=A_==null?1:B_==null?-1:A_<B_?-1:A_>B_?1:0;return dir==='desc'?-c:c})}else a.sort((p,o)=>p.id<o.id?-1:1);
+  return lim?a.slice(0,lim):a},
+ onSnapshot(next){const l={kind,fire:()=>{try{next({docs:q.docs(),metadata:{fromCache:!LOADED}})}catch(e){console.error(e)}}};LIS.add(l);if(LOADED)setTimeout(l.fire,0);return()=>LIS.delete(l)}};return q};
+const docRef=path=>{const i=path.lastIndexOf('/'),kind=path.slice(0,i),id=path.slice(i+1);const r={id,path,
+ set:async d=>{await rpc('item_put',{p_token:TOKEN(),p_kind:kind,p_id:id,p_data:d});km(kind).set(id,d);emit(new Set([kind]))},
+ update:async d=>{const cur=km(kind).get(id);if(!cur)throw{code:'err'};await r.set(Object.assign({},cur,d))},
+ delete:async()=>{await rpc('item_del',{p_token:TOKEN(),p_kind:kind,p_id:id});km(kind).delete(id);emit(new Set([kind]))},
+ collection:sub=>collection(path+'/'+sub)};return r};
+const collection=path=>Object.assign(mkQuery(path),{path,doc:id=>docRef(path+'/'+(id||newId())),add:async d=>{const r=docRef(path+'/'+newId());await r.set(d);return r}});
+const DBA={collection,doc:docRef};
+const pull=async()=>{const res=await rpc('items_since',{p_token:TOKEN(),p_since:since});since=res.now;const ks=new Set();(res.rows||[]).forEach(x=>{const m=km(x.kind);if(x.deleted)m.delete(x.id);else m.set(x.id,x.data);ks.add(x.kind)});const first=!LOADED;LOADED=true;if(first)emit(null);else if(ks.size)emit(ks)};
+const loadTeam=async()=>{const u=await rpc('users_list',{p_token:TOKEN()});S.team=(u||[]).filter(m=>m.active!==false||isAdmin());names();const me=(u||[]).find(m=>A.me&&m.id===A.me.id);if(me)A.me=me};
+const poll=async()=>{clearTimeout(pollT);if(A.st!=='app')return;try{await pull();S.ok=true}catch(e){}pollT=setTimeout(poll,15000)};
+let teamT=0;const pollTeam=async()=>{clearTimeout(teamT);if(A.st!=='app')return;try{await loadTeam();if(!ov.classList.contains('on'))render()}catch(e){}teamT=setTimeout(pollTeam,120000)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&A.st==='app')poll()});
+
+/* ---------- sign-in screens ---------- */
+const authView=()=>{const m=$('#main');const logo='<svg class="big" role="img" aria-label="Groppi"><use href="#lg"/></svg>';
+if(A.st==='config'){m.innerHTML=`<div class="auth">${logo}<p class="errm" style="text-align:center">${t('cfg')}</p></div>`;return}
+if(A.st==='boot'){m.innerHTML=`<div class="auth">${logo}<p class="note" style="text-align:center">${t('loading')}</p></div>`;return}
+if(A.st==='login'){m.innerHTML=`<form class="auth" id="lf">${logo}<h2>${t('signT')}</h2><p class="sub">${t('signS')}</p>${fldA(t('username'),`<input id="lu" dir="ltr" autocapitalize="none" autocomplete="username" placeholder="name.groppi">`)}${fldA(t('password'),`<input id="lp" type="password" dir="ltr" autocomplete="current-password">`)}<p class="errm" id="le"></p><button class="btn pri" id="lb">${t('signIn')}</button></form>`;
+ $('#lf').onsubmit=async e=>{e.preventDefault();const u=$('#lu').value.trim(),p=$('#lp').value;if(!u||!p)return;$('#lb').disabled=true;$('#le').textContent='';
+  try{const r=await rpc('login',{p_username:u,p_password:p});setToken(r.token);A.me=r.user;A.pw=p;if(r.user.mustChange){A.st='change';render()}else startApp()}catch(x){$('#le').textContent=x.code==='bad_login'?t('badLogin'):x.code==='net'?t('offline'):t('err');$('#lb').disabled=false}};
+ const lu=$('#lu');lu&&lu.focus();return}
+if(A.st==='change')m.innerHTML=`<form class="auth" id="cf">${logo}<h2>${t('chgT')}</h2><p class="sub">${esc(t('hello'))} ${esc(A.me?A.me.name:'')} — ${t('chgS')}</p>${pwFields()}<button class="btn pri" id="cb">${t('save')}</button></form>`,bindPw($('#cf'),$('#cb'),startApp)};
+const fldA=(l,i)=>`<div class="f"><label>${l}</label>${i}</div>`;
+const pwFields=()=>`${A.pw?'':fldA(t('oldPass'),`<input id="po" type="password" dir="ltr" autocomplete="current-password">`)}${fldA(t('newPass'),`<input id="pn" type="password" dir="ltr" autocomplete="new-password">`)}${fldA(t('confPass'),`<input id="pc" type="password" dir="ltr" autocomplete="new-password">`)}<p class="errm" id="pe"></p>`;
+const bindPw=(form,btn,done)=>{form.onsubmit=async e=>{e.preventDefault();const q=s_=>form.querySelector(s_);const old=A.pw||(q('#po')?q('#po').value:''),n=q('#pn').value,c=q('#pc').value,er=q('#pe');
+ if(n!==c){er.textContent=t('passMis');return}if(n.length<6||n==='1234'){er.textContent=t('weak');return}btn.disabled=true;
+ try{A.me=await rpc('change_password',{p_token:TOKEN(),p_old:old,p_new:n});A.pw='';toast(t('chgOk'));done()}catch(x){er.textContent=x.code==='bad_old'?t('badOld'):x.code==='weak'?t('weak'):x.code==='net'?t('offline'):t('err');btn.disabled=false;if(x.code==='bad_old'){A.pw='';form.querySelector('#po')||(A.st==='change'&&render())}}}};
+const signOut=async silent=>{const tk=TOKEN();setToken(null);clearTimeout(pollT);clearTimeout(teamT);if(!silent&&tk)rpc('logout',{p_token:tk}).catch(()=>{});A.st='login';A.me=null;A.pw='';CACHE.clear();since=null;LOADED=false;closeD();render()};
+$('#meBtn').onclick=()=>openD(`<h3>${esc(A.me?A.me.name:'')}</h3><p class="note" dir="ltr" style="text-align:start">${esc(A.me?A.me.username:'')} · ${A.me&&A.me.role==='admin'?t('admin'):t('manager')}</p><form id="mf"><h3 style="font-size:18px;font-family:inherit">${t('changePass')}</h3>${pwFields()}<button class="btn pri" id="mb_">${t('save')}</button></form><div class="row" style="margin-top:16px"><button class="btn" id="lo" style="color:var(--red)">${t('logout')}</button><button class="btn" id="cx">${t('close')}</button></div>`,()=>{$('#cx').onclick=closeD;$('#lo').onclick=()=>signOut();bindPw($('#mf'),$('#mb_'),closeD)});
+
+/* ---------- start ---------- */
+let started=false;
+const startApp=async()=>{A.st='app';db=DBA;S.uid=A.me.id;render();
+ try{await loadTeam()}catch(e){}
+ if(!started){started=true;let tick=0;
+  const sub=(key,q)=>q.onSnapshot(s_=>{S[key]=s_.docs.map(d=>Object.assign({id:d.id},d.data()));clearTimeout(tick);tick=setTimeout(()=>{if(!ov.classList.contains('on')||key!=='log')render()},40)});
+  sub('groups',DBA.collection('groups'));sub('tasks',DBA.collection('tasks'));sub('issues',DBA.collection('issues'));
+  sub('orders',DBA.collection('orders').orderBy('created','desc').limit(300));sub('checks',DBA.collection('checks'));
+  sub('log',DBA.collection('log').orderBy('at','desc').limit(150))}
+ await poll();teamT=setTimeout(pollTeam,120000);render()};
+render();
+(async()=>{if(!cfgOk()){A.st='config';render();return}
+ if(!TOKEN()){A.st='login';render();return}
+ try{A.me=await rpc('me',{p_token:TOKEN()});if(A.me.mustChange){A.st='change';render()}else startApp()}catch(e){if(e.code==='net'){A.st='login';render();toast(t('offline'))}else{setToken(null);A.st='login';render()}}})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+}
+</script>
+</body>
+</html>
