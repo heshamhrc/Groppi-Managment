@@ -366,12 +366,12 @@ const waTaskLines=(x,ar)=>{const g=grp(x.group);const L=[];
 const assignText=x=>{const ar=lang!=='en',nm=memName(x.owner)||'';return ar
  ?`${waHead('تكليف بمهمة')}\n${salut(nm)}\nتحية طيبة وبعد،\n\nنحيطكم علماً بأنه تم تكليفكم بالمهمة التالية:\n\n${waTaskLines(x,1)}\n\nبرجاء البدء في التنفيذ في الموعد المحدد، وتحديث حالة المهمة على تطبيق المتابعة أولاً بأول:\n${appUrl()}\n\nمع خالص التحية،\n${senderSig()}`
  :`${waHead('Task Assignment')}\nDear ${nm},\n\nPlease note that you have been assigned the following task:\n\n${waTaskLines(x,0)}\n\nKindly start on schedule and keep the task status updated in the follow-up app:\n${appUrl()}\n\nBest regards,\n${senderSig()}`};
-const lateText=x=>{const ar=lang!=='en',nm=memName(x.owner)||'',n=-diff(x.due);return ar
- ?`${waHead('تذكير بمهمة متأخرة ⚠️')}\n${salut(nm)}\nتحية طيبة وبعد،\n\nنود تذكيركم بأن المهمة التالية تجاوزت موعد الانتهاء المحدد:\n\n${waTaskLines(x,1)}\n🔴 *مدة التأخير:* ${n} ${n>=3&&n<=10?'أيام':'يوم'}\n📊 *الحالة الحالية:* ${t(x.status)}\n\nبرجاء الإفادة بموقف التنفيذ وتحديث الحالة على التطبيق في أقرب وقت:\n${appUrl()}\n\nمع خالص التحية،\n${senderSig()}`
- :`${waHead('Overdue Task Reminder ⚠️')}\nDear ${nm},\n\nThis is a reminder that the following task has passed its end date:\n\n${waTaskLines(x,0)}\n🔴 *Days overdue:* ${n}\n📊 *Current status:* ${t(x.status)}\n\nPlease update us on progress and update the status in the app as soon as possible:\n${appUrl()}\n\nBest regards,\n${senderSig()}`};
-const digestText=(o,its)=>{const ar=lang!=='en',nm=memName(o)||'';const list=its.map((x,i)=>`*${i+1}. ${tTitle(x)}*\n   📍 ${locName(x.loc)} | ⏳ ${fmtD(x.due)} | 🔴 ${t('daysLate')(-diff(x.due))}`).join('\n\n');return ar
- ?`${waHead('بيان المهام المتأخرة ⚠️')}\n${salut(nm)}\nتحية طيبة وبعد،\n\nنرفق لسيادتكم بيان المهام المسندة إليكم والمتأخرة عن موعد انتهائها حتى تاريخ ${fmtD(today(),1)}:\n\n${list}\n\n*إجمالي المهام المتأخرة:* ${its.length}\n\nبرجاء الإفادة بموقف التنفيذ لكل مهمة وتحديث حالتها على التطبيق:\n${appUrl()}\n\nمع خالص التحية،\n${senderSig()}`
- :`${waHead('Overdue Tasks Statement ⚠️')}\nDear ${nm},\n\nPlease find below the tasks assigned to you that are past their end date as of ${fmtD(today(),1)}:\n\n${list}\n\n*Total overdue:* ${its.length}\n\nPlease update us on each task and update its status in the app:\n${appUrl()}\n\nBest regards,\n${senderSig()}`};
+const lateText=x=>lang!=='en'
+ ?`🔴🔴 *تذكير: مهمة متأخرة* 🔴🔴\n\n📌 *${tTitle(x)}*\n⏳ *تاريخ الانتهاء:* ${fmtD(x.due,1)}\n🔴 *${t('daysLate')(-diff(x.due))}*`
+ :`🔴🔴 *Reminder: overdue task* 🔴🔴\n\n📌 *${tTitle(x)}*\n⏳ *End date:* ${fmtD(x.due,1)}\n🔴 *${t('daysLate')(-diff(x.due))}*`;
+const digestText=(o,its)=>{const list=its.map((x,i)=>`🔴 *${i+1}. ${tTitle(x)}*\n⏳ ${fmtD(x.due,1)}`).join('\n\n');return lang!=='en'
+ ?`🔴🔴 *تذكير: مهام متأخرة (${its.length})* 🔴🔴\n\n${list}`
+ :`🔴🔴 *Reminder: overdue tasks (${its.length})* 🔴🔴\n\n${list}`};
 const notifyD=(o,d)=>openD(`<h3>${t('saved')} ✓</h3><p>${t('notifyQ')}</p><p class="note">👤 ${esc(memName(o.id))} · <span dir="ltr">${esc(o.phone)}</span></p><div class="row"><a class="btn wa" id="wan" target="_blank" rel="noopener" href="${esc(waLink(o.phone,assignText(d)))}">${t('waNotify')}</a><button class="btn" id="cx">${t('close')}</button></div>`,()=>{$('#cx').onclick=closeD;$('#wan').addEventListener('click',()=>setTimeout(closeD,300))});
 
 const taskView=id=>{const x=S.tasks.find(t=>t.id===id);if(!x)return;const m=mem(x.owner);const d=x.due?diff(x.due):0;
